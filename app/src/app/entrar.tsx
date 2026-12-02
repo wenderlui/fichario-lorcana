@@ -56,10 +56,10 @@ export default function SignIn() {
   return (
     <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1, backgroundColor: bg }}>
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
-        <View style={{ backgroundColor: FIXED.pokeball, paddingTop: insets.top + 40, paddingBottom: 70, paddingHorizontal: 24, alignItems: 'center', gap: 14 }}>
+        <View style={{ backgroundColor: FIXED.brand, paddingTop: insets.top + 40, paddingBottom: 70, paddingHorizontal: 24, alignItems: 'center', gap: 14 }}>
           <Lens size={86} />
-          <Text style={{ color: '#fff', fontSize: 36, fontWeight: '800' }}>Fichário TCG</Text>
-          <Text style={{ color: 'rgba(255,255,255,0.9)', fontWeight: '700', textAlign: 'center' }}>Escaneie, organize e acompanhe o valor das suas cartas Pokémon.</Text>
+          <Text style={{ color: '#fff', fontSize: 36, fontWeight: '800' }}>Fichário Lorcana</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.9)', fontWeight: '700', textAlign: 'center' }}>Escaneie, organize e acompanhe o valor das suas cartas de Disney Lorcana.</Text>
         </View>
         <View style={{ marginTop: -44, marginHorizontal: 16, backgroundColor: surface, borderRadius: 26, padding: 18, gap: 10,
           shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 20, shadowOffset: { width: 0, height: 10 }, elevation: 6 }}>
@@ -91,12 +91,12 @@ export default function SignIn() {
               {field(password, setPassword, 'Senha (pelo menos 6 caracteres)', { secureTextEntry: true, textContentType: mode === 'signup' ? 'newPassword' : 'password' })}
               <Button title={mode === 'signup' ? 'Criar conta' : 'Entrar'} busy={busy} onPress={submit} />
               <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <Pressable onPress={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setError(null); }}><Text style={{ color: FIXED.pokeball, fontWeight: '800' }}>{mode === 'signup' ? 'Já tenho conta' : 'Criar conta'}</Text></Pressable>
+                <Pressable onPress={() => { setMode(mode === 'signup' ? 'signin' : 'signup'); setError(null); }}><Text style={{ color: FIXED.brand, fontWeight: '800' }}>{mode === 'signup' ? 'Já tenho conta' : 'Criar conta'}</Text></Pressable>
                 {mode === 'signin' && (
                   <Pressable onPress={() => {
                     if (!validEmail(email)) { setError('Digite seu e-mail acima para receber o link.'); return; }
                     run(async () => { const e = await resetPassword(email.trim()); if (!e) setInfo(`Enviamos um link para ${email.trim()} criar uma senha nova.`); return e; });
-                  }}><Text style={{ color: FIXED.pokeball, fontWeight: '800' }}>Esqueci a senha</Text></Pressable>
+                  }}><Text style={{ color: FIXED.brand, fontWeight: '800' }}>Esqueci a senha</Text></Pressable>
                 )}
               </View>
               <Pressable onPress={() => { setMode('choose'); setError(null); }} style={{ alignSelf: 'center', padding: 6 }}><Text style={{ color: muted, fontWeight: '800' }}>Voltar</Text></Pressable>

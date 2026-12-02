@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/client';
-import { formatUsd } from '@/lib/tcgdex';
+import { formatUsd } from '@/lib/lorcast';
 import type { Profile, TradeCard, TradeRequest } from '@/lib/types';
 
 type Full = TradeRequest & {

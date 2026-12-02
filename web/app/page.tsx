@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import { formatUsd } from '@/lib/tcgdex';
+import { formatUsd } from '@/lib/lorcast';
 import type { Profile, TradeCard } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
@@ -33,7 +33,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<{ q
     <>
       <h1>Quem tem pra trocar?</h1>
       <form className="row" action="/">
-        <input name="q" defaultValue={q} placeholder="Nome da carta, ex: Charizard" />
+        <input name="q" defaultValue={q} placeholder="Nome da carta, ex: Elsa" />
         <button className="btn primary" type="submit">Buscar</button>
       </form>
 

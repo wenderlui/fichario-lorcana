@@ -6,7 +6,7 @@ const fs = require('fs');
 const path = require('path');
 
 const DIST = path.resolve(__dirname, '..', 'dist-e2e');
-const { tcgdexFalsa } = require('./tcgdex-falsa');
+const { lorcastFalsa } = require('./lorcast-falsa');
 let fails = 0;
 const ok = (c, m) => { console.log((c ? 'ok: ' : 'FAIL: ') + m); if (!c) fails++; };
 
@@ -26,7 +26,7 @@ const web = http.createServer((req, res) => {
   const page = await (await browser.newContext({ viewport: { width: 390, height: 844 } })).newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await tcgdexFalsa(page);
+  await lorcastFalsa(page);
   const guardado = () => page.evaluate(() => JSON.parse(localStorage.getItem('fichario:data:convidado') || '{}'));
 
   await page.goto('http://localhost:8089/');
@@ -34,17 +34,17 @@ const web = http.createServer((req, res) => {
   await page.getByLabel('Buscar carta').waitFor({ timeout: 20000 });
   ok(page.url().endsWith('/precos'), 'sem conta, abre direto na consulta de preços');
 
-  // Consultar uma carta funciona (com a TCGdex falsa)
-  await page.getByLabel('Buscar carta').fill('charizard ex 199');
+  // Consultar uma carta funciona (com a Lorcast falsa)
+  await page.getByLabel('Buscar carta').fill('elsa 207');
   await page.getByRole('button', { name: 'Buscar' }).click();
-  await page.getByText(/151 · 199/).first().click({ timeout: 45000 });
+  await page.getByText(/The First Chapter · 207/).first().click({ timeout: 45000 });
   await page.getByText('Entrar para salvar').waitFor({ timeout: 20000 });
   await page.screenshot({ path: path.resolve(__dirname, '..', 'e2e-telas', 'consulta-carta.png') }).catch(() => {});
   const precos = await page.getByText(/US\$\s?\d/).evaluateAll((els) => els.filter((e) => e.offsetParent !== null).map((e) => e.textContent));
   ok(precos.length > 0, 'a carta mostra o preço sem conta: ' + precos.slice(0, 2).join(' | '));
   ok(!(await page.getByText('Adicionar ao álbum').count()) && !(await page.getByText(/Quero esta/).count()), 'sem botões de salvar no álbum ou nos desejos');
   ok(!(await page.getByText('ESTADO', { exact: true }).count()), 'sem os controles de estado e quantidade');
-  ok(await page.getByText('Fonte: TCGplayer e Cardmarket pela TCGdex', { exact: false }).isVisible(), 'mostra a tabela de preços e a fonte');
+  ok(await page.getByText('Fonte: TCGplayer pela Lorcast', { exact: false }).isVisible(), 'mostra a tabela de preços e a fonte');
   await page.getByLabel('Fechar').click();
 
   // Telas que salvam pedem para entrar
@@ -73,7 +73,7 @@ const web = http.createServer((req, res) => {
   await page.waitForTimeout(500);
   const d = await guardado();
   ok(d.settings?.showBRL === true, 'preços em reais (ajuste de consulta) funciona sem conta');
-  ok(Object.keys(d.owned || {}).length === 0 && (d.wishlist || []).length === 0 && (d.layout?.theme ?? 'fire') === 'fire', 'nada do álbum foi salvo');
+  ok(Object.keys(d.owned || {}).length === 0 && (d.wishlist || []).length === 0 && (d.layout?.theme ?? 'amethyst') === 'amethyst', 'nada do álbum foi salvo');
 
   console.log('erros no console:', errors.length ? errors : 'nenhum');
   console.log('FALHAS:', fails);

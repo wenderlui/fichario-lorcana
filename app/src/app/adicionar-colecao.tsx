@@ -18,7 +18,7 @@ function AddSetConteudo() {
   const [q, setQ] = useState('');
   const [error, setError] = useState<string | null>(null);
   useEffect(() => { if (!catalogSets.length) loadSets().then(setError); }, [catalogSets.length, loadSets]);
-  // Mais novas primeiro (a TCGdex lista da mais antiga para a mais nova)
+  // Mais novas primeiro (a Lorcast lista da mais antiga para a mais nova)
   const ordenadas = useMemo(() => [...catalogSets].reverse(), [catalogSets]);
   const list = useMemo(() => (q ? ordenadas.filter((s) => fold(`${s.name} ${s.id} ${s.code ?? ''}`).includes(fold(q))) : ordenadas), [ordenadas, q]);
   return (

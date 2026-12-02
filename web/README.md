@@ -12,7 +12,7 @@ Páginas: `/cartas` (consulta de preços, **aberta sem conta**), `/` (galera e b
 3. Em **Environment Variables**, adicione:
    - `NEXT_PUBLIC_SUPABASE_URL` = Project URL
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY` = chave anon
-4. Deploy. O link (ex: `https://fichario-tcg-three.vercel.app`) é o que vai no `SITE_URL` do bot.
+4. Deploy. O link (ex: `https://fichario-lorcana.vercel.app`) é o que vai no `SITE_URL` do bot.
 
 ## Rodar no computador
 

@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
 import { createClient } from '@/lib/supabase/server';
-import { formatUsd } from '@/lib/tcgdex';
+import { formatUsd } from '@/lib/lorcast';
 import { CONDITIONS, type TradeCard } from '@/lib/types';
 import PedirTroca from './PedirTroca';
 

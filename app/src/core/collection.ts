@@ -1,6 +1,6 @@
 // Operações da coleção. Funções puras: recebem os dados e devolvem uma cópia nova,
 // o que deixa o Desfazer trivial (basta guardar a versão anterior).
-import { AppData, Card, CardSet, CustomSet, EnergyType, isFoil, OwnedCard, Rarity, RARITY_SYMBOL } from './models';
+import { AppData, Card, CardSet, CustomSet, Ink, isFoil, OwnedCard, Rarity, RARITY_SYMBOL } from './models';
 import { lineValue, valueOf, headlineUSD } from './pricing';
 import { fold, numberLess, sanitizeCode } from './text';
 
@@ -72,7 +72,7 @@ export function addCard(d0: AppData, card: Card, set: CardSet | null, copy?: Par
   else d.owned[card.id] = {
     quantity: Math.max(1, copy?.quantity ?? 1),
     condition: copy?.condition ?? d.settings.defaultCondition,
-    variant: copy?.variant ?? (isFoil(card.rarity) ? 'holo' : 'normal'),
+    variant: copy?.variant ?? (isFoil(card.rarity) ? 'foil' : 'normal'),
     grade: copy?.grade ?? 'none',
     lang: copy?.lang ?? d.settings.defaultLang,
     addedAt: copy?.addedAt ?? now.toISOString(),
@@ -132,7 +132,7 @@ export function unfollow(d0: AppData, setId: string): AppData {
   return d;
 }
 
-export type CustomDraft = { setName: string; setCode?: string; name: string; number: string; type: EnergyType; rarity?: Rarity };
+export type CustomDraft = { setName: string; setCode?: string; name: string; number: string; type: Ink; rarity?: Rarity };
 
 /** Cria (ou reaproveita pelo nome) uma coleção personalizada e adiciona a carta. */
 export function addCustomCard(d0: AppData, draft: CustomDraft, idSeed = Math.random().toString(36).slice(2, 10)): { data: AppData; cardId: string } {
@@ -175,7 +175,7 @@ export function shareText(d: AppData): string {
   const line = (c: Card) => `• ${c.name} ${RARITY_SYMBOL[c.rarity]} (${setById(d, c.setId)?.code ?? c.setId} ${c.number})`;
   const want = wishlistCards(d).map(line).join('\n');
   const dups = duplicates(d).map((x) => `${line(x.card)} ×${x.extra}`).join('\n');
-  return `Minha lista do Fichário TCG\n\nQuero:\n${want || '—'}\n\nTenho para trocar:\n${dups || '—'}`;
+  return `Minha lista do Fichário Lorcana\n\nQuero:\n${want || '—'}\n\nTenho para trocar:\n${dups || '—'}`;
 }
 
 /**

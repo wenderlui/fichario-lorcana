@@ -1,7 +1,7 @@
 // Proteções do bot: nunca ficar calado nem mostrar erro técnico para a galera.
 // Tudo aqui é puro (sem WhatsApp) para dar para testar com `npm test`.
 
-/** Falha de um serviço de fora (TCGdex, banco). A mensagem é para quem mandou o comando. */
+/** Falha de um serviço de fora (Lorcast, banco). A mensagem é para quem mandou o comando. */
 class ServicoFora extends Error {
   constructor(servico, causa) {
     super(`${servico} não respondeu${causa ? `: ${causa.message || causa}` : ''}`);
@@ -22,7 +22,7 @@ function comTempoLimite(promessa, ms) {
 /** O que dizer para a pessoa quando algo falha. */
 function mensagemDeErro(err) {
   if (err instanceof Demorou) return '⏳ Demorou demais para responder. Tenta de novo daqui a pouco.';
-  if (err instanceof ServicoFora && err.servico === 'TCGdex') return '🌐 A base de cartas (TCGdex) não respondeu agora. Tenta de novo em 1 minuto.';
+  if (err instanceof ServicoFora && err.servico === 'Lorcast') return '🌐 A base de cartas (Lorcast) não respondeu agora. Tenta de novo em 1 minuto.';
   if (err instanceof ServicoFora && err.servico === 'banco') return '🗄️ O banco de trocas não respondeu agora. Tenta de novo em 1 minuto.';
   return '⚠️ Deu um erro aqui, tenta de novo em instantes. Se continuar, mande *!status*.';
 }

@@ -11,7 +11,7 @@ import { Plan, useStore } from '../lib/store';
 import { FIXED } from '../lib/theme';
 import { PrecisaConta } from '../components/PrecisaConta';
 
-const SUGGESTIONS = ['Comece pela minha lista de desejos', 'Deixe o app com a cor do tipo Água', 'Crie um álbum só com Charizards',
+const SUGGESTIONS = ['Comece pela minha lista de desejos', 'Deixe o app com a cor da tinta Safira', 'Crie um álbum só com as Elsas',
   'Álbum com cartas acima de US$ 50', 'Fichário 4×4', 'Quero completar a 151 até dezembro', 'Coloque minha carta mais valiosa em destaque',
   'Esconda os alertas de preço', 'Mostrar preços em reais'];
 

@@ -1,11 +1,11 @@
 // Tela da carta: estado, graduação e variante mudam o valor mostrado (com a explicação),
-// o Cardmarket aparece em dólar, e as lojas abrem a carta certa. Usa o build do npm run e2e.
+// foil e normal têm preço próprio, e as lojas abrem a carta certa. Usa o build do npm run e2e.
 const { chromium } = require('playwright');
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const fake = require('./supabase-falso');
-const { tcgdexFalsa } = require('./tcgdex-falsa');
+const { lorcastFalsa } = require('./lorcast-falsa');
 
 const DIST = path.resolve(__dirname, '..', 'dist-e2e');
 let fails = 0;
@@ -29,7 +29,7 @@ const web = http.createServer((req, res) => {
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await tcgdexFalsa(page);
+  await lorcastFalsa(page);
   // Lojas: só registra o endereço que o app tentou abrir
   const abertos = [];
   ctx.on('page', async (p) => { abertos.push(p.url()); p.on('framenavigated', (f) => abertos.push(f.url())); });
@@ -43,33 +43,34 @@ const web = http.createServer((req, res) => {
   await page.getByText('VALOR DA COLEÇÃO').waitFor({ timeout: 20000 });
 
   await page.getByRole('tab', { name: 'Preços' }).click();
-  await page.getByLabel('Buscar carta').fill('charizard ex 199');
+  await page.getByLabel('Buscar carta').fill('elsa 207');
   await page.getByRole('button', { name: 'Buscar' }).click();
-  await page.getByText(/151 · 199/).first().click({ timeout: 20000 });
+  await page.getByText(/The First Chapter · 207/).first().click({ timeout: 20000 });
   await page.getByText('VALOR COM ESTAS OPÇÕES').waitFor({ timeout: 20000 });
   const valor = async () => (await page.getByText('VALOR COM ESTAS OPÇÕES').locator('xpath=..').innerText()).match(/US\$\s?[\d.,]+/)?.[0];
 
   const nm = await valor();
-  ok(nm === 'US$ 281,26', 'quase nova (NM), holo: ' + nm);
+  ok(nm === 'US$ 934,63', 'quase nova (NM), foil (Encantada já vem foil): ' + nm);
   await page.getByText('LP', { exact: true }).click();
   const lp = await valor();
-  ok(lp === 'US$ 239,07', 'LP muda o valor para 85%: ' + lp);
+  ok(lp === 'US$ 794,44', 'LP muda o valor para 85%: ' + lp);
   ok(await page.getByText(/85% do preço de uma quase nova/).isVisible(), 'explica que LP é 85% (estimativa)');
   await page.getByText('PSA 10', { exact: true }).first().click();
   const psa = await valor();
-  ok(psa === 'US$ 860,66', 'PSA 10 (sobre LP) muda o valor: ' + psa);
+  ok(psa === 'US$ 2.859,97', 'PSA 10 (sobre LP) muda o valor: ' + psa);
   await page.getByText('Sem graduação', { exact: true }).click();
   await page.getByText('NM', { exact: true }).click();
-  await page.getByText('Reverse Holo', { exact: true }).click();
-  const rev = await valor();
-  ok(rev === 'US$ 365,64', 'Reverse sem preço próprio usa o Holo × 1,3: ' + rev);
-  ok(await page.getByText(/Sem preço próprio para Reverse Holo/).isVisible(), 'explica que o Reverse não tem preço próprio');
+  await page.getByText('Normal', { exact: true }).click();
+  const normal = await valor();
+  ok(normal === 'US$ 934,63', 'Normal sem preço próprio usa o do foil: ' + normal);
+  ok(await page.getByText(/Sem preço próprio para Normal/).isVisible(), 'explica que a Normal não tem preço próprio');
   await page.getByText('Japonês', { exact: true }).click();
-  ok((await valor()) === rev && await page.getByText(/idioma não muda o valor/).first().isVisible(), 'idioma não muda o valor e o app explica');
-  ok(await page.getByText(/≈ US\$\s?319,94/).isVisible(), 'Cardmarket aparece em dólar (≈ US$ 319,94, de € 296,24)');
+  ok((await valor()) === normal && await page.getByText(/idioma não muda o valor/).first().isVisible(), 'idioma não muda o valor e o app explica');
+  ok(await page.getByText('Foil (TCGplayer)').isVisible(), 'tabela mostra o preço do foil no TCGplayer');
+  ok(await page.getByText('Ametista', { exact: true }).isVisible(), 'mostra a tinta da carta');
 
   // Lojas
-  for (const [loja, esperado] of [['TCGplayer', 'tcgplayer.com/product/517045'], ['eBay', encodeURIComponent('Charizard ex 199/165 151')], ['Cardmarket', 'idProduct=733794']]) {
+  for (const [loja, esperado] of [['TCGplayer', 'tcgplayer.com/product/510153'], ['eBay', encodeURIComponent('Elsa - Spirit of Winter 207')], ['Cardmarket', '/Lorcana/Products/Search']]) {
     abertos.length = 0;
     await page.getByText(loja, { exact: true }).click();
     const t = Date.now();

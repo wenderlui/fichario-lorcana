@@ -1,33 +1,37 @@
-import { useColorScheme } from 'react-native';
-import { EnergyType } from '../core/models';
+import { Ink } from '../core/models';
 
-export const TYPE_COLOR: Record<EnergyType, string> = {
-  fire: '#E25B32', water: '#3383D6', grass: '#4C9A47', lightning: '#E0A90E', psychic: '#9455C2', fighting: '#B86A37',
-  dark: '#3F4459', metal: '#7A8794', dragon: '#6B5BC9', fairy: '#D86BA8', colorless: '#9097A3',
+/** Cor de cada tinta de Lorcana. */
+export const INK_COLOR: Record<Ink, string> = {
+  amber: '#E8A317', amethyst: '#7D3F8C', emerald: '#2E8B3E', ruby: '#C8102E', sapphire: '#0E7CC0', steel: '#8C96A3',
 };
 
-/** Cores do topo de Pokédex conforme o tema escolhido. */
-export const THEME_COLORS: Record<EnergyType, [string, string]> = {
-  fire: ['#DC2F3A', '#B21E2A'], water: ['#2C72D6', '#1B4FA0'], grass: ['#2C9450', '#1D6B37'], lightning: ['#C98A0A', '#8F6200'],
-  psychic: ['#8A47BF', '#62308E'], dark: ['#3A3F55', '#23263A'], fighting: ['#B4602F', '#86421C'], metal: ['#5F6B78', '#414A55'],
-  dragon: ['#5B4BB8', '#3D3185'], fairy: ['#C2508F', '#913766'], colorless: ['#6D7584', '#4C5361'],
+/**
+ * Tema escuro por tinta: `accent` é a cor de destaque (botões, ícones, abas), clara para ler no fundo
+ * azul-noite; `head` e `headDeep` são o topo das telas, escuros como um céu à noite com a cor da tinta.
+ */
+export const THEME_COLORS: Record<Ink, { accent: string; head: string; headDeep: string }> = {
+  amber: { accent: '#F2B93B', head: '#3D2A06', headDeep: '#241903' },
+  amethyst: { accent: '#B57EDC', head: '#2E1640', headDeep: '#1A0C26' },
+  emerald: { accent: '#3FBF6B', head: '#0E3320', headDeep: '#071F13' },
+  ruby: { accent: '#E5485F', head: '#3E0D1A', headDeep: '#24070F' },
+  sapphire: { accent: '#4FA3E8', head: '#0D2A52', headDeep: '#071833' },
+  steel: { accent: '#A7B1BF', head: '#232A36', headDeep: '#141922' },
 };
 
-export const TYPE_ICON: Record<EnergyType, string> = {
-  fire: 'flame', water: 'water', grass: 'leaf', lightning: 'flash', psychic: 'eye', fighting: 'hand-left',
-  dark: 'moon', metal: 'shield', dragon: 'bonfire', fairy: 'sparkles', colorless: 'star',
+export const INK_ICON: Record<Ink, string> = {
+  amber: 'sunny', amethyst: 'diamond', emerald: 'leaf', ruby: 'flame', sapphire: 'water', steel: 'shield',
 };
 
 export const FIXED = {
-  pokeball: '#DC2F3A', ink: '#16171C', lens: '#2A8FE6', lcd: '#0F2B25', lcdText: '#7DF0B6', lcdDim: '#3E8C6C',
-  gold: '#C9921B', good: '#1C8A57', bad: '#C8332D', frameA: '#F8DC57', frameB: '#E4B11F',
+  brand: '#141B45', ink: '#0B0F24', lens: '#2A8FE6', lcd: '#0A0E22', lcdText: '#F1D27A', lcdDim: '#9C8A55',
+  gold: '#D4AF37', good: '#1C8A57', bad: '#C8332D', frameA: '#F8DC57', frameB: '#E4B11F',
 };
 
 export type Palette = { bg: string; surface: string; sunk: string; pocket: string; text: string; muted: string; line: string };
 
-const LIGHT: Palette = { bg: '#F1F3F8', surface: '#FFFFFF', sunk: '#E6E9F1', pocket: '#D8DCE6', text: '#1A1C24', muted: '#5F6677', line: '#D7DBE5' };
-const DARK: Palette = { bg: '#0F1218', surface: '#181C25', sunk: '#1F2430', pocket: '#262C3A', text: '#EEF0F5', muted: '#99A1B3', line: '#2A3040' };
+/** Sempre escuro: fundo azul-noite, cartões um pouco mais claros e texto cor de pergaminho. */
+const NIGHT: Palette = { bg: '#0B0F24', surface: '#151B3A', sunk: '#1C2449', pocket: '#232C57', text: '#F4EFDF', muted: '#A9B0D0', line: '#2A3366' };
 
 export function usePalette(): Palette {
-  return useColorScheme() === 'dark' ? DARK : LIGHT;
+  return NIGHT;
 }

@@ -6,10 +6,10 @@ import { Pressable, ScrollView, Share, Switch, Text, TextInput, View } from 'rea
 import { confirm } from '../../components/confirm';
 import { Chip, DexHeader, HeaderSub, HeaderTitle, Row, SyncPill, T, useTheme } from '../../components/ui';
 import * as C from '../../core/collection';
-import { CONDITION_NAME, CONDITIONS, emptyData, ENERGY_TYPES, LANG_NAME, LANGS, TYPE_NAME } from '../../core/models';
+import { CONDITION_NAME, CONDITIONS, emptyData, INKS, LANG_NAME, LANGS, INK_NAME } from '../../core/models';
 import { useStore } from '../../lib/store';
 import { supabaseConfigured } from '../../lib/supabase';
-import { FIXED, TYPE_COLOR, TYPE_ICON } from '../../lib/theme';
+import { FIXED, INK_COLOR, INK_ICON } from '../../lib/theme';
 
 function Group({ title, children, footer }: { title: string; children: React.ReactNode; footer?: string }) {
   const { surface, line, muted } = useTheme();
@@ -50,7 +50,7 @@ export default function Profile() {
 
   async function exportCSV() {
     const csv = C.toCSV(data);
-    try { await Share.share({ message: csv, title: 'Fichário TCG.csv' }); }
+    try { await Share.share({ message: csv, title: 'Fichário Lorcana.csv' }); }
     catch { await Clipboard.setStringAsync(csv); show('Planilha copiada (CSV)'); }
   }
 
@@ -63,12 +63,12 @@ export default function Profile() {
         </Pressable>}>
         <Row style={{ gap: 14, marginTop: 4 }}>
           <View style={{ width: 64, height: 64, borderRadius: 32, backgroundColor: '#fff', padding: 4 }}>
-            <View style={{ flex: 1, borderRadius: 30, backgroundColor: TYPE_COLOR[data.profile.favoriteType], alignItems: 'center', justifyContent: 'center' }}>
-              <Ionicons name={TYPE_ICON[data.profile.favoriteType] as any} size={28} color="#fff" />
+            <View style={{ flex: 1, borderRadius: 30, backgroundColor: INK_COLOR[data.profile.favoriteType], alignItems: 'center', justifyContent: 'center' }}>
+              <Ionicons name={INK_ICON[data.profile.favoriteType] as any} size={28} color="#fff" />
             </View>
           </View>
           <View style={{ flex: 1, gap: 3 }}>
-            <HeaderTitle>{data.profile.trainerName || 'Treinador(a)'}</HeaderTitle>
+            <HeaderTitle>{data.profile.trainerName || 'Iluminador(a)'}</HeaderTitle>
             <HeaderSub>{account ? `${account.email ?? 'Conta conectada'}${account.username ? ' · @' + account.username : ''}` : 'Sem conta, só neste aparelho'}</HeaderSub>
             <View style={{ alignSelf: 'flex-start' }}><SyncPill /></View>
           </View>
@@ -79,16 +79,16 @@ export default function Profile() {
         {editing && (
           <Group title="Editar perfil">
             <View style={{ padding: 14, gap: 10 }}>
-              <T size={12.5} muted weight="800">Nome de treinador(a)</T>
-              <TextInput value={name} onChangeText={setName} maxLength={30} placeholder="Ash, Misty…" placeholderTextColor={muted} accessibilityLabel="Nome de treinador(a)"
+              <T size={12.5} muted weight="800">Seu nome no app</T>
+              <TextInput value={name} onChangeText={setName} maxLength={30} placeholder="Seu nome" placeholderTextColor={muted} accessibilityLabel="Seu nome no app"
                 style={{ backgroundColor: sunk, borderRadius: 12, padding: 12, color: text, fontSize: 15 }} />
-              <T size={12.5} muted weight="800">Tipo favorito (cor do avatar)</T>
+              <T size={12.5} muted weight="800">Tinta favorita (cor do avatar)</T>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-                {ENERGY_TYPES.map((ty) => <Chip key={ty} label={TYPE_NAME[ty]} on={data.profile.favoriteType === ty}
+                {INKS.map((ty) => <Chip key={ty} label={INK_NAME[ty]} on={data.profile.favoriteType === ty}
                   onPress={() => change(null, (d) => ({ ...C.clone(d), profile: { ...d.profile, favoriteType: ty } }), false)} />)}
               </View>
               <Pressable accessibilityRole="button" onPress={() => { change('Perfil atualizado', (d) => ({ ...C.clone(d), profile: { ...d.profile, trainerName: name.trim().slice(0, 30) } }), false); setEditing(false); }}
-                style={{ backgroundColor: FIXED.pokeball, borderRadius: 14, padding: 13, alignItems: 'center' }}>
+                style={{ backgroundColor: FIXED.brand, borderRadius: 14, padding: 13, alignItems: 'center' }}>
                 <Text style={{ color: '#fff', fontWeight: '800' }}>Salvar</Text>
               </Pressable>
             </View>
@@ -124,7 +124,7 @@ export default function Profile() {
         </Group>
         )}
 
-        <Group title="Preços" footer="Com os preços do Brasil, o app mostra os valores em R$ e as lojas Liga Pokémon e Mercado Livre.">
+        <Group title="Preços" footer="Com os preços do Brasil, o app mostra os valores em R$ e a loja Mercado Livre.">
           <Item title="Moeda principal" value="US$ (mercado dos EUA)" />
           <Item title="Mostrar preços do Brasil" right={<Switch value={data.settings.showBRL} onValueChange={(v) => set('showBRL', v)} accessibilityLabel="Mostrar preços do Brasil" />} />
           {data.settings.showBRL && (
@@ -182,7 +182,7 @@ export default function Profile() {
         </Group>
         )}
         <Text style={{ color: muted, fontSize: 12, textAlign: 'center', marginTop: 20 }}>
-          Fichário TCG 0.1 · Cartas, imagens e preços: TCGdex. Pokémon é marca da Nintendo, Creatures e Game Freak. App não oficial.
+          Fichário Lorcana 0.1 · Cartas, imagens e preços: Lorcast. Disney Lorcana é marca da Disney e da Ravensburger. App não oficial.
         </Text>
       </View>
     </ScrollView>

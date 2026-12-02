@@ -1,14 +1,14 @@
-# Fichário TCG
+# Fichário Lorcana
 
-Fichário de cartas **Pokémon TCG** para um grupo de amigos: escaneie suas cartas, monte o álbum por coleção, veja quanto vale e troque com a galera.
+Fichário de cartas **Disney Lorcana** para um grupo de amigos: escaneie suas cartas, monte o álbum por coleção, veja quanto vale e troque com a galera.
 
-**Testar agora no navegador:** https://wenderlui.github.io/fichario-tcg/app/
+**Testar agora no navegador:** https://wenderlui.github.io/fichario-lorcana/app/
 
 ## O que tem aqui
 
 ```
-fichario-tcg/
-├── app/        App Fichário TCG: web, iPhone e Android (Expo)
+fichario-lorcana/
+├── app/        App Fichário Lorcana: web, iPhone e Android (Expo)
 ├── web/        Site de trocas (Next.js, na Vercel)
 ├── bot/        Bot do WhatsApp do grupo, o "plus" do app
 ├── supabase/   Banco de dados que os três usam (schema e teste)
@@ -27,19 +27,19 @@ Cada pasta tem um README com o passo a passo:
 
 ## Ordem para colocar no ar
 
-1. **Banco**: crie o projeto no Supabase e rode o `schema.sql` ([supabase/README.md](supabase/README.md)).
+1. **Banco**: crie um projeto **novo** no Supabase, só do Lorcana (não use o do Fichário TCG: a coleção de cada pessoa fica numa linha só e um app apagaria a do outro) e rode o `schema.sql` ([supabase/README.md](supabase/README.md)).
 2. **Site**: publique a pasta `web` na Vercel ([web/README.md](web/README.md)).
 3. **App**: preencha o `app/.env` com a URL e a chave anon do Supabase ([app/README.md](app/README.md)).
 4. **Bot** (opcional): ligue o bot num chip separado ([bot/README.md](bot/README.md)).
 
-Os preços vêm da [TCGdex](https://tcgdex.dev) (grátis, sem chave): TCGplayer em dólar e Cardmarket em euro. O Claude (para escanear e personalizar) usa a chave de cada pessoa, salva só no aparelho dela.
+Cartas, imagens e preços vêm da [Lorcast](https://lorcast.com) (grátis, sem chave): preço de mercado do TCGplayer em dólar, normal e foil. Cada carta tem tinta (Âmbar, Ametista, Esmeralda, Rubi, Safira ou Aço) e raridade (Comum, Incomum, Rara, Super Rara, Lendária, Épica, Encantada, Icônica ou Promo). O Claude (para escanear e personalizar) usa a chave de cada pessoa, salva só no aparelho dela.
 
 ## Como funciona
 
 - **Site** → Next.js 15 + Supabase Auth. O banco tem regras (RLS): todo mundo logado vê perfis e cartas; cada um só mexe nas próprias cartas; pedidos de troca só aparecem para quem participa.
 - **App** → Expo (React Native) com o mesmo Supabase do site (chave anon e RLS). A coleção fica no aparelho e, com conta, também na tabela `fichario_state`.
 - **Bot** → lê o mesmo banco com a chave `service_role`. A cada 30s procura pedidos novos ou aceitos e avisa no grupo.
-- **Foto** → o bot baixa a imagem, o Claude lê nome e número da carta, e o bot busca o preço na TCGdex.
+- **Foto** → o bot baixa a imagem, o Claude lê nome e número da carta, e o bot busca o preço na Lorcast.
 
 ## Testes
 
@@ -51,4 +51,6 @@ O CI ([`.github/workflows/testes.yml`](.github/workflows/testes.yml)) roda a cad
 
 ---
 
-Pokémon é marca da Nintendo, Creatures e Game Freak. Este projeto não é oficial nem afiliado.
+Este é um fork do [Fichário TCG](https://github.com/wenderlui/fichario-tcg) (Pokémon), adaptado para Lorcana.
+
+Disney Lorcana é marca da Disney e da Ravensburger. Este projeto não é oficial nem afiliado.

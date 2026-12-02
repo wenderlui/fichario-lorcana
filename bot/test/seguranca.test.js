@@ -18,7 +18,7 @@ test('tempo-limite e mensagens de erro claras', async () => {
   await assert.rejects(seg.comTempoLimite(new Promise(() => {}), 30), seg.Demorou);
   assert.strictEqual(await seg.comTempoLimite(Promise.resolve(7), 1000), 7);
   assert.match(seg.mensagemDeErro(new seg.Demorou()), /Demorou demais/);
-  assert.match(seg.mensagemDeErro(new seg.ServicoFora('TCGdex')), /TCGdex/);
+  assert.match(seg.mensagemDeErro(new seg.ServicoFora('Lorcast')), /Lorcast/);
   assert.match(seg.mensagemDeErro(new seg.ServicoFora('banco')), /banco de trocas/);
   assert.match(seg.mensagemDeErro(new Error('x')), /!status/);
 });

@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Row, T, Voltar, useTheme } from '../components/ui';
-import { BLOCK_NAME, TYPE_NAME } from '../core/models';
+import { BLOCK_NAME, INK_NAME } from '../core/models';
 import { restore } from '../core/personalization';
 import { useStore } from '../lib/store';
 import { PrecisaConta } from '../components/PrecisaConta';
@@ -25,7 +25,7 @@ function VersionsConteudo() {
         <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 12, borderRadius: 16, backgroundColor: surface, borderWidth: 1, borderColor: line }}>
           <View style={{ flex: 1 }}>
             <T size={14} weight="800">{new Date(v.at).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}</T>
-            <Text style={{ color: muted, fontSize: 12.5 }}>Cor {TYPE_NAME[v.layout.theme]} · {v.layout.home.map((b) => BLOCK_NAME[b]).join(', ') || 'tela vazia'} · {v.smart.length} álbum(ns)</Text>
+            <Text style={{ color: muted, fontSize: 12.5 }}>Cor {INK_NAME[v.layout.theme]} · {v.layout.home.map((b) => BLOCK_NAME[b]).join(', ') || 'tela vazia'} · {v.smart.length} álbum(ns)</Text>
           </View>
           <Pressable accessibilityRole="button" onPress={() => { change('Versão restaurada', (d) => restore(d, i)); router.back(); }}
             style={{ paddingHorizontal: 12, paddingVertical: 8, borderRadius: 10, backgroundColor: top + '22' }}>
