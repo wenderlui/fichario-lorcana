@@ -1,0 +1,95 @@
+# Bot do WhatsApp
+
+O "plus" do Fichário: fica no grupo dos amigos, responde preço e "quem tem", e avisa quando chega ou é aceito um pedido de troca feito no app ou no site.
+Lê o mesmo banco (veja [`../supabase`](../supabase)) com a chave `service_role`, que fica **só** no `.env` deste bot.
+
+## Comandos
+
+| Comando | O que faz |
+|---|---|
+| `!carta charizard ex 199` | Preço, raridade e foto da carta |
+| Foto com legenda `!carta` | Identifica a carta pela foto (Claude) e mostra o preço |
+| Responder uma foto com `!carta` | Mesma coisa, para fotos já enviadas |
+| `!troca wender` | Lista as cartas de troca de alguém |
+| `!quemtem pikachu` | Quem tem essa carta para trocar |
+| `!galera` | Quem está cadastrado |
+| `!site` | Link do site |
+| `!grupo` | Mostra o id do grupo (para configurar) |
+| `!personalizar` | Explica que a personalização é no app (cor, fichário, tela de início) e manda o link |
+| `!status` | Mostra se o bot, a base de cartas (TCGdex) e o banco estão funcionando |
+| `!ajuda` | Lista os comandos |
+
+Comando errado não fica sem resposta: o bot avisa e sugere o mais parecido (ex.: `!cartaa` → "Você quis dizer !carta?").
+
+## O que o bot faz quando algo dá errado
+
+- **Base de cartas (TCGdex) ou banco fora do ar:** tenta de novo uma vez. Se continuar, avisa "não respondeu agora, tenta em 1 minuto", em vez de dizer "não achei" ou "ninguém tem".
+- **Demora:** nenhuma resposta passa de 1 minuto. Passou disso, ele avisa que demorou.
+- **Imagem da carta não carregou:** manda só o texto com o preço.
+- **Muitas mensagens seguidas da mesma pessoa** (mais de 8 por minuto, `LIMITE_POR_MINUTO`): avisa uma vez e espera.
+- **Mensagens antigas** (mais de 10 min, por exemplo depois de o PC ficar desligado) e **mensagens repetidas** são ignoradas, para não responder tudo de uma vez.
+- **Aviso de troca:** nunca sai duas vezes, mesmo se o banco falhar na hora de marcar.
+- **Conexão caiu:** reconecta sozinho, esperando cada vez mais entre as tentativas. Se o WhatsApp desconectar o aparelho, o bot guarda a sessão antiga e mostra um QR novo.
+- **Erro inesperado:** o bot sai e o `iniciar-bot.bat` liga de novo em 10 segundos.
+- **Claude sem crédito ou fora do ar:** a conversa volta para o modo grátis.
+
+Os comandos também aparecem no app, na tela "Bot do WhatsApp" (`app/src/app/bot.tsx`). Mudou um comando aqui? Mude lá também.
+
+## Conversa normal (com o Claude)
+
+Além dos comandos com `!`, dá para conversar:
+- **No grupo:** comece com "bot" ou "fichário", marque o bot com @ ou responda uma mensagem dele. Ex.: _bot, quanto vale um charizard ex 199?_ ou _bot, alguém tem pikachu pra trocar?_
+- **No privado:** é só mandar a mensagem ou a foto da carta.
+
+**Modo grátis (sem chave do Claude):** o bot entende as perguntas mais comuns por palavras-chave e responde com os mesmos dados dos comandos: _quanto vale…_, _alguém tem…_, _cartas da ana_, _quem está cadastrado_, _link do site_. Pergunta fora disso recebe a lista de exemplos. Foto precisa do Claude.
+**Com a chave do Claude:** a conversa fica livre, ele entende qualquer jeito de perguntar e identifica a carta pela foto. Se o Claude falhar (sem crédito, fora do ar), o bot volta sozinho para o modo grátis.
+
+O Claude usa ferramentas que só **leem** dados: a busca de cartas na TCGdex e as consultas de troca (quem tem, cartas de alguém, galera). Pela conversa o bot não cadastra, não pede e não aceita trocas: isso é no app ou no site.
+Para proteger o seu crédito, cada pessoa tem um limite por hora (`CONVERSA_LIMITE_HORA`) e o bot tem um limite por dia (`CONVERSA_LIMITE_DIA`). 
+
+## Como configurar no Windows (no seu PC)
+
+> ⚠️ Use um **número separado** só para o bot (por exemplo, um chip no WhatsApp Business). Ele usa uma biblioteca não oficial (Baileys), porque a API oficial do WhatsApp não funciona em grupos de amigos. Existe risco de o número ser banido — nunca use o seu número pessoal.
+
+1. **Instale o Node.js**: baixe a versão **LTS** em https://nodejs.org e instale (Avançar, Avançar, Concluir).
+2. **Baixe o projeto**: em https://github.com/wenderlui/fichario-tcg clique em **Code › Download ZIP** e extraia, por exemplo em `C:\fichario-tcg`.
+3. **Pegue as chaves:**
+   - **Supabase**: em https://supabase.com/dashboard/project/jvqqomtyhastgeqwlgvr/settings/api-keys copie a **secret key** (`sb_secret_...`) ou, nas chaves antigas, a **service_role**. Ela é de administrador: só vai no `.env` do bot, nunca no app, no site ou numa mensagem.
+   - **Claude** (opcional, para foto e conversa livre): em https://console.anthropic.com crie uma conta, coloque crédito em **Billing** e crie uma chave em **API Keys** (`sk-ant-...`). Sem ela, o bot funciona no modo grátis.
+4. **Abra a pasta `bot`** e dê dois cliques em **`iniciar-bot.bat`**. Na primeira vez ele cria o arquivo `.env` e abre no Bloco de Notas. Preencha:
+   - `SUPABASE_SERVICE_ROLE_KEY` = a chave secreta do Supabase
+   - `ANTHROPIC_API_KEY` = a chave do Claude (ou deixe vazio para o modo grátis)
+   - (`SUPABASE_URL` e `SITE_URL` já vêm preenchidos)
+   Salve e feche.
+5. **Dê dois cliques em `iniciar-bot.bat` de novo.** Ele instala o bot e mostra um **QR code**.
+6. **Conecte o WhatsApp do bot**: no celular com o número do bot, abra o **WhatsApp Business › ⋮ › Aparelhos conectados › Conectar um aparelho** e escaneie o QR.
+   Se o QR aparecer quebrado na tela, feche a janela, ponha `PAIRING_NUMBER=` com o número do bot (só dígitos, com o código do país) no `.env` e rode de novo: vai aparecer um código de 8 letras para digitar em **Conectar com número de telefone**.
+7. **Adicione o número do bot no grupo** e mande `!grupo`. Copie o id que ele responder (termina em `@g.us`) para `GROUP_IDS` e `NOTIFY_GROUP_ID` no `.env`. Feche a janela do bot e abra o `iniciar-bot.bat` de novo.
+
+Pronto: mande `!ajuda` ou _bot, oi_ no grupo.
+
+**Para ele ligar junto com o PC:** aperte **Win + R**, digite `shell:startup`, Enter, e crie ali um atalho para o `iniciar-bot.bat`. Em **Configurações › Sistema › Energia**, deixe o PC **nunca suspender** quando estiver na tomada.
+Se o bot cair, a janela liga ele de novo sozinha em 10 segundos. O celular com o número do bot precisa entrar na internet pelo menos a cada 14 dias, senão o WhatsApp desconecta o bot.
+
+**Testar sem WhatsApp** (no Prompt de Comando, dentro da pasta `bot`): `npm run teste -- "!carta pikachu 25"` ou `npm run teste -- "quanto vale um charizard ex?"`.
+
+## Como configurar no Linux ou Mac
+
+1. Pegue as chaves como no passo 3 acima.
+2. Configure:
+   ```bash
+   cd bot
+   cp .env.example .env   # preencha as chaves
+   npm install
+   npm start
+   ```
+3. Escaneie o QR que aparece no terminal com o WhatsApp do número do bot (**Aparelhos conectados › Conectar um aparelho**).
+   Em servidor sem tela, preencha `PAIRING_NUMBER` no `.env` e use o código de 8 dígitos que aparece no log.
+4. Adicione o número do bot no grupo e mande `!grupo`. Copie o id (termina em `@g.us`) para `GROUP_IDS` e `NOTIFY_GROUP_ID` no `.env` e reinicie.
+
+Testes do bot: `npm test`.
+
+## Deixar o bot ligado 24h
+
+- **Railway** (~$5/mês): crie um serviço a partir deste repositório com **Root Directory** = `bot`, coloque as variáveis do `.env` e adicione um **Volume** montado em `/data` com `AUTH_DIR=/data/auth` (senão o bot perde a conexão a cada deploy).
+- **PC ou notebook velho em casa**: `npm install -g pm2 && pm2 start src/index.js --name fichario-bot && pm2 save`.

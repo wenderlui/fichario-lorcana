@@ -1,0 +1,252 @@
+require('dotenv').config();
+
+const path = require('path');
+const pino = require('pino');
+const qrcode = require('qrcode-terminal');
+const {
+  default: makeWASocket,
+  useMultiFileAuthState,
+  DisconnectReason,
+  downloadMediaMessage,
+  fetchLatestBaileysVersion,
+} = require('@whiskeysockets/baileys');
+
+const { handleCommand, handlePhoto } = require('./commands');
+const { conversar } = require('./conversa');
+const { calledBot, cleanQuestion } = require('./chamada');
+const fs = require('fs');
+const seg = require('./seguranca');
+
+const TEMPO_LIMITE_MS = 60000; // nenhuma resposta passa de 1 minuto
+const porMinuto = seg.criarLimitador(Number(process.env.LIMITE_POR_MINUTO || 8), 60000); // anti-spam por pessoa
+const jaVi = seg.criarMemoriaDeIds();
+let reconexoes = 0;
+const db = require('./db');
+const { usd } = require('./cards');
+
+const logger = pino({ level: 'warn' });
+const GROUP_IDS = (process.env.GROUP_IDS || '').split(',').map((s) => s.trim()).filter(Boolean);
+const NOTIFY_GROUP_ID = (process.env.NOTIFY_GROUP_ID || '').trim();
+const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
+const AUTH_DIR = process.env.AUTH_DIR || path.join(__dirname, '..', 'auth');
+const CONVERSA_PRIVADO = process.env.CONVERSA_PRIVADO !== '0'; // conversa no privado com o bot
+
+let notifyTimer = null;
+const avisados = new Set(); // avisos já mandados nesta execução (evita aviso repetido)
+
+/** Tira os "embrulhos" (mensagem temporária, visualização única…) */
+function unwrap(message) {
+  let m = message;
+  for (let i = 0; i < 5 && m; i++) {
+    const inner =
+      m.ephemeralMessage?.message ||
+      m.viewOnceMessage?.message ||
+      m.viewOnceMessageV2?.message ||
+      m.documentWithCaptionMessage?.message;
+    if (!inner) break;
+    m = inner;
+  }
+  return m;
+}
+
+function textOf(m) {
+  return m.conversation || m.extendedTextMessage?.text || m.imageMessage?.caption || '';
+}
+
+async function start() {
+  const { state, saveCreds } = await useMultiFileAuthState(AUTH_DIR);
+  const { version } = await fetchLatestBaileysVersion().catch(() => ({ version: undefined }));
+
+  const sock = makeWASocket({
+    auth: state,
+    logger,
+    version,
+    browser: ['Fichario TCG', 'Chrome', '1.0'],
+    // O bot não precisa do histórico de conversas: baixar tudo na conexão deixava o WhatsApp
+    // lento para responder e dava "Timed Out" em "init queries".
+    syncFullHistory: false,
+    shouldSyncHistoryMessage: () => false,
+    // Sem tempo-limite fixo para as consultas ao WhatsApp (a recomendação da biblioteca).
+    defaultQueryTimeoutMs: undefined,
+    // Não aparece "online" o tempo todo, para o celular do bot continuar recebendo notificações.
+    markOnlineOnConnect: false,
+  });
+  sock.ev.on('creds.update', saveCreds);
+
+  // Conectar por código (útil em servidor, sem tela para o QR)
+  if (process.env.PAIRING_NUMBER && !state.creds.registered) {
+    setTimeout(async () => {
+      const code = await sock.requestPairingCode(process.env.PAIRING_NUMBER.replace(/\D/g, ''));
+      console.log(`\n📱 Código de pareamento: ${code}\n   WhatsApp > Aparelhos conectados > Conectar com número de telefone\n`);
+    }, 3000);
+  }
+
+  sock.ev.on('connection.update', ({ connection, lastDisconnect, qr }) => {
+    if (qr && !process.env.PAIRING_NUMBER) {
+      console.log('\nEscaneie o QR abaixo: WhatsApp > Aparelhos conectados > Conectar um aparelho\n');
+      qrcode.generate(qr, { small: true });
+    }
+    if (connection === 'open') {
+      reconexoes = 0;
+      console.log('✅ Bot conectado ao WhatsApp');
+      startNotifier(sock);
+    }
+    if (connection === 'close') {
+      clearInterval(notifyTimer);
+      const code = lastDisconnect?.error?.output?.statusCode;
+      if (code === DisconnectReason.loggedOut) {
+        // A sessão salva não vale mais: guarda a pasta antiga e sai. O iniciar-bot.bat liga de novo e mostra um QR novo.
+        const antiga = `${AUTH_DIR}-antiga-${Date.now()}`;
+        try { fs.renameSync(AUTH_DIR, antiga); } catch {}
+        console.log('❌ O WhatsApp desconectou o bot. Vou mostrar um QR novo para conectar de novo.');
+        process.exit(1);
+      }
+      // Espera cada vez mais entre as tentativas (3 s, 6 s, 12 s… até 1 min) para não martelar o WhatsApp.
+      const espera = Math.min(60000, 3000 * 2 ** reconexoes++);
+      console.log(`Conexão caiu, reconectando em ${Math.round(espera / 1000)} s…`);
+      setTimeout(() => start().catch((err) => { console.error('Falha ao reconectar:', err.message); process.exit(1); }), espera);
+    }
+  });
+
+  sock.ev.on('messages.upsert', async ({ messages, type }) => {
+    if (type !== 'notify') return;
+    for (const msg of messages) {
+      try {
+        await seg.comTempoLimite(onMessage(sock, msg), TEMPO_LIMITE_MS);
+      } catch (err) {
+        console.error('Erro ao responder:', err?.message || err);
+        // Só responde o erro para quem falou com o bot (o erro vem de dentro de um comando ou conversa).
+        await sock.sendMessage(msg.key.remoteJid, { text: seg.mensagemDeErro(err) }, { quoted: msg }).catch(() => {});
+      }
+    }
+  });
+}
+
+async function onMessage(sock, msg) {
+  if (!msg.message || msg.key.fromMe) return;
+  const jid = msg.key.remoteJid;
+  if (jid === 'status@broadcast' || jid.endsWith('@newsletter')) return;
+  if (jaVi(msg.key.id)) return; // o WhatsApp às vezes entrega a mesma mensagem duas vezes
+  if (seg.mensagemAntiga(msg.messageTimestamp)) return; // chegou atrasada (ex.: PC estava desligado)
+
+  const m = unwrap(msg.message);
+  const text = seg.limitarTexto(textOf(m).trim());
+  const isGroup = jid.endsWith('@g.us');
+
+  // Comando é "!" seguido de letra; "!!!" ou "! " no meio da conversa não é comando.
+  if (!/^!\s*[a-zà-ú]/i.test(text)) return onConversation(sock, msg, m, text, isGroup);
+  if (!(await liberado(sock, msg))) return;
+
+  const [cmd] = text.slice(1).split(/\s+/);
+
+  // !grupo funciona em qualquer lugar, para descobrir o id
+  if (cmd.toLowerCase() === 'grupo') {
+    return sock.sendMessage(jid, { text: isGroup ? `Id deste grupo:\n${jid}` : 'Mande isso dentro de um grupo.' }, { quoted: msg });
+  }
+  if (isGroup && GROUP_IDS.length && !GROUP_IDS.includes(jid)) return;
+
+  const reply = (content) => sock.sendMessage(jid, content, { quoted: msg });
+
+  // Foto: legenda "!carta" na própria foto, ou responder uma foto com "!carta"
+  const quoted = m.extendedTextMessage?.contextInfo?.quotedMessage;
+  const quotedImage = quoted && unwrap(quoted).imageMessage;
+  const isPhotoCmd = /^!(carta|foto|preco|preço)\s*$/i.test(text);
+
+  if ((m.imageMessage || quotedImage) && isPhotoCmd) {
+    const target = m.imageMessage ? { key: msg.key, message: m } : { key: msg.key, message: unwrap(quoted) };
+    const image = m.imageMessage || quotedImage;
+    await sock.sendPresenceUpdate('composing', jid);
+    const buffer = await downloadMediaMessage(target, 'buffer', {}, { logger, reuploadRequest: sock.updateMediaMessage });
+    return handlePhoto(buffer, image.mimetype, reply);
+  }
+
+  await sock.sendPresenceUpdate('composing', jid);
+  return handleCommand(text, reply);
+}
+
+/** Anti-spam: até LIMITE_POR_MINUTO mensagens por pessoa por minuto. Avisa uma vez e depois ignora. */
+async function liberado(sock, msg) {
+  const pessoa = msg.key.participant || msg.key.remoteJid;
+  const r = porMinuto(pessoa);
+  if (r === 'avisar') {
+    await sock.sendMessage(msg.key.remoteJid, { text: '✋ Calma! Muitas mensagens em pouco tempo. Espera 1 minuto que eu respondo de novo.' }, { quoted: msg });
+  }
+  return r === 'ok';
+}
+
+/** Mensagem sem "!": conversa com o Claude (no privado, ou no grupo quando chamam o bot). */
+async function onConversation(sock, msg, m, text, isGroup) {
+  const jid = msg.key.remoteJid;
+  if (isGroup) {
+    if (GROUP_IDS.length && !GROUP_IDS.includes(jid)) return;
+    if (!calledBot(sock, m, text)) return;
+  } else if (!CONVERSA_PRIVADO) {
+    return;
+  }
+  if (!(await liberado(sock, msg))) return;
+  const reply = (content) => sock.sendMessage(jid, content, { quoted: msg });
+  await sock.sendPresenceUpdate('composing', jid);
+
+  // Foto mandada para o bot (no privado, ou marcando o bot no grupo): identifica a carta
+  if (m.imageMessage) {
+    const buffer = await downloadMediaMessage({ key: msg.key, message: m }, 'buffer', {}, { logger, reuploadRequest: sock.updateMediaMessage });
+    return handlePhoto(buffer, m.imageMessage.mimetype, reply);
+  }
+
+  const question = cleanQuestion(sock, text);
+  if (!question) return reply({ text: 'Oi! Me pergunte de cartas, preços ou trocas. Ex.: "quanto vale um charizard ex 199?" ou "alguém tem pikachu?" Ou mande *!ajuda*.' });
+  const pessoa = msg.key.participant || jid;
+  const answer = await conversar({ chat: jid, pessoa, nome: msg.pushName || '', texto: question });
+  if (answer.comando) return handleCommand(answer.comando, reply);
+  return reply({ text: answer.texto });
+}
+
+/** A cada 30s, avisa no grupo os pedidos de troca novos e aceitos */
+function startNotifier(sock) {
+  clearInterval(notifyTimer);
+  if (!NOTIFY_GROUP_ID || !db.supabase) return;
+
+  let rodando = false;
+  notifyTimer = setInterval(async () => {
+    if (rodando) return; // a rodada anterior ainda não terminou
+    rodando = true;
+    try {
+      const list = await db.pendingNotifications();
+      for (const r of list) {
+        const chave = `${r.id}:${r.status}`;
+        if (avisados.has(chave)) {
+          // Já foi mandado, só faltou marcar no banco: tenta marcar de novo, sem mandar outra vez.
+          await db.markNotified(r.id, r.status).catch(() => {});
+          continue;
+        }
+        const wanted = r.wanted ? `*${r.wanted.name}* (${usd(r.wanted.price_usd)})` : 'uma carta';
+        const offered = r.offered ? ` oferecendo *${r.offered.name}* (${usd(r.offered.price_usd)})` : '';
+        const text =
+          r.status === 'pendente'
+            ? `🔄 *Novo pedido de troca*\n${r.from.display_name} quer ${wanted} de ${r.to.display_name}${offered}.` +
+              (r.message ? `\n💬 “${r.message}”` : '') +
+              (SITE_URL ? `\n\nResponder: ${SITE_URL}/trocas` : '')
+            : `🤝 *Troca aceita!*\n${r.to.display_name} aceitou trocar ${wanted} com ${r.from.display_name}${offered}. Agora é só combinar a entrega.`;
+        await sock.sendMessage(NOTIFY_GROUP_ID, { text });
+        avisados.add(chave);
+        await db.markNotified(r.id, r.status).catch((err) => console.error('Não marquei o aviso no banco:', err.message));
+      }
+    } catch (err) {
+      console.error('Erro nos avisos de troca:', err.message);
+    } finally {
+      rodando = false;
+    }
+  }, 30000);
+}
+
+// Erro inesperado: registra e sai; o iniciar-bot.bat liga o bot de novo em 10 s.
+process.on('unhandledRejection', (err) => console.error('Erro não tratado:', err?.message || err));
+process.on('uncaughtException', (err) => {
+  console.error('Erro grave, reiniciando:', err?.message || err);
+  process.exit(1);
+});
+
+start().catch((err) => {
+  console.error('Não consegui ligar o bot:', err?.message || err);
+  process.exit(1);
+});
