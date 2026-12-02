@@ -4,7 +4,7 @@
 // Para cadastrar cartas para troca, pedir trocas e ver a galera, precisa entrar.
 import { useState } from 'react';
 import Link from 'next/link';
-import { formatUsd, type Card } from '@/lib/tcgdex';
+import { formatUsd, type Card } from '@/lib/lorcast';
 
 export default function Consulta() {
   const [q, setQ] = useState('');
@@ -32,9 +32,9 @@ export default function Consulta() {
   return (
     <>
       <h1>Consultar cartas</h1>
-      <p className="muted">Preço de mercado do TCGplayer (US$) e do Cardmarket (€). Não precisa de conta.</p>
+      <p className="muted">Preço de mercado do TCGplayer (US$), normal e foil. Não precisa de conta.</p>
       <form className="row" onSubmit={buscar}>
-        <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={80} placeholder="Nome da carta, ex: Charizard ex 199" aria-label="Nome da carta" />
+        <input value={q} onChange={(e) => setQ(e.target.value)} maxLength={80} placeholder="Nome da carta, ex: Elsa 207" aria-label="Nome da carta" />
         <button className="btn primary" type="submit" disabled={estado === 'buscando'}>
           {estado === 'buscando' ? 'Buscando…' : 'Buscar'}
         </button>
@@ -43,7 +43,7 @@ export default function Consulta() {
       {estado === 'erro' && <p className="error">A base de cartas não respondeu agora. Tente de novo em instantes.</p>}
       {cards && estado !== 'erro' && (
         <>
-          <h2>{cards.length ? `${cards.length} carta(s) para “${busca}”` : `Não achei “${busca}”. Tente o nome em inglês e o número, ex: pikachu 25`}</h2>
+          <h2>{cards.length ? `${cards.length} carta(s) para “${busca}”` : `Não achei “${busca}”. Tente o nome em inglês e o número, ex: stitch 23`}</h2>
           <div className="grid">
             {cards.map((c) => (
               <div key={c.id} className="card">
@@ -52,9 +52,9 @@ export default function Consulta() {
                 <div className="meta">
                   {c.setName} · #{c.number}{c.setTotal ? `/${c.setTotal}` : ''}
                 </div>
-                {c.rarity && <div className="meta">{c.rarity}</div>}
+                {(c.rarity || c.ink) && <div className="meta">{[c.ink, c.rarity].filter(Boolean).join(' · ')}</div>}
                 <div className="price">{formatUsd(c.priceUsd)}</div>
-                {c.priceEur != null && <div className="meta">Cardmarket: € {c.priceEur.toFixed(2).replace('.', ',')}</div>}
+                {c.prices.length > 1 && <div className="meta">{c.prices.map((p) => `${p.variant}: ${formatUsd(p.market)}`).join(' · ')}</div>}
               </div>
             ))}
           </div>

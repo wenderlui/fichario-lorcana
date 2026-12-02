@@ -1,6 +1,6 @@
 // Personalização: a IA (ou a leitura local) propõe ações; o app confere cada uma, mostra
 // "o que vai mudar" e só aplica quando o usuário confirma. A IA nunca mexe no código do app.
-import { AppData, BLOCK_NAME, Card, DEFAULT_HOME, ENERGY_TYPES, EnergyType, Goal, HOME_BLOCKS, HomeBlock, LANG_NAME, RARITY_NAME, SmartAlbum, SmartFilter, TYPE_NAME } from './models';
+import { AppData, BLOCK_NAME, Card, DEFAULT_HOME, INKS, Ink, Goal, HOME_BLOCKS, HomeBlock, LANG_NAME, RARITY_NAME, SmartAlbum, SmartFilter, INK_NAME } from './models';
 import { clone } from './collection';
 import * as N from './normalize';
 import { headlineUSD } from './pricing';
@@ -8,7 +8,7 @@ import { fold, money } from './text';
 
 export type Action =
   | { op: 'set_home'; blocks: HomeBlock[] }
-  | { op: 'set_theme'; type: EnergyType }
+  | { op: 'set_theme'; type: Ink }
   | { op: 'set_grid'; cols: 3 | 4 }
   | { op: 'set_br'; on: boolean }
   | { op: 'create_smart_album'; album: SmartAlbum }
@@ -34,7 +34,7 @@ export function validate(raw: unknown, d: AppData, cardExists: (id: string) => b
       case 'set_home':
         if (Array.isArray(a.blocks)) out.push({ op: 'set_home', blocks: [...new Set(a.blocks.filter((b: unknown) => HOME_BLOCKS.includes(b as HomeBlock)))] as HomeBlock[] });
         break;
-      case 'set_theme': if (ENERGY_TYPES.includes(a.type)) out.push({ op: 'set_theme', type: a.type }); break;
+      case 'set_theme': if (INKS.includes(a.type)) out.push({ op: 'set_theme', type: a.type }); break;
       case 'set_grid': if (+a.cols === 3 || +a.cols === 4) out.push({ op: 'set_grid', cols: +a.cols as 3 | 4 }); break;
       case 'set_br': if (typeof a.on === 'boolean') out.push({ op: 'set_br', on: a.on }); break;
       // Aceita o formato da IA ({name, filter}) e o já conferido ({album}): conferir de novo não perde nada.
@@ -56,7 +56,7 @@ export function validate(raw: unknown, d: AppData, cardExists: (id: string) => b
 export function describeFilter(f: SmartFilter, setName: (id: string) => string | null | undefined): string {
   const p: string[] = [];
   if (f.name) p.push(`nome com “${f.name}”`);
-  if (f.type) p.push(`tipo ${TYPE_NAME[f.type]}`);
+  if (f.type) p.push(`tinta ${INK_NAME[f.type]}`);
   if (f.rarity?.length) p.push(f.rarity.map((r) => RARITY_NAME[r]).join(' ou '));
   if (f.minPrice != null) p.push(`acima de ${money.usd(f.minPrice)}`);
   if (f.maxPrice != null) p.push(`até ${money.usd(f.maxPrice)}`);
@@ -85,14 +85,14 @@ export function matches(f: SmartFilter, card: Card, d: AppData): boolean {
 export function describe(a: Action, cardName: (id: string) => string | null, setName: (id: string) => string | null | undefined): string {
   switch (a.op) {
     case 'set_home': return 'Tela de início: ' + (a.blocks.length ? a.blocks.map((b) => BLOCK_NAME[b]).join(' → ') : 'vazia');
-    case 'set_theme': return `Cor do app: ${TYPE_NAME[a.type]}`;
+    case 'set_theme': return `Cor do app: tinta ${INK_NAME[a.type]}`;
     case 'set_grid': return `Fichário com ${a.cols} cartas por linha`;
     case 'set_br': return a.on ? 'Mostrar preços em R$ e lojas do Brasil' : 'Esconder os preços do Brasil';
     case 'create_smart_album': return `Novo álbum inteligente “${a.album.name}”: ${describeFilter(a.album.filter, setName)}`;
     case 'delete_smart_album': return `Apagar o álbum “${a.name}”`;
     case 'set_goal': return `Meta: completar ${setName(a.goal.set) ?? a.goal.set}${a.goal.deadline ? ' até ' + a.goal.deadline : ''}`;
     case 'set_favorite': return `Carta em destaque: ${cardName(a.card) ?? a.card}`;
-    case 'set_name': return `Nome de treinador(a): ${a.name}`;
+    case 'set_name': return `Seu nome no app: ${a.name}`;
     case 'reset': return 'Voltar tela de início, cor e fichário ao padrão';
     case 'feature_request': return `Sugestão anotada: “${a.text}”`;
   }
@@ -123,7 +123,7 @@ export function apply(d0: AppData, actions: Action[], findCard: (id: string) => 
         ensure.push('favorite'); break;
       }
       case 'set_name': d.profile.trainerName = a.name; break;
-      case 'reset': d.layout = { home: [...DEFAULT_HOME], theme: 'fire', grid: 3 }; break;
+      case 'reset': d.layout = { home: [...DEFAULT_HOME], theme: 'ruby', grid: 3 }; break;
       case 'feature_request': d.requests = [...d.requests, a.text].slice(-20); break;
     }
   }

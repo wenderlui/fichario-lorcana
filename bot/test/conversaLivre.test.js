@@ -4,12 +4,12 @@ const { entender } = require('../src/conversaLivre');
 
 test('modo grátis entende as perguntas mais comuns', () => {
   const casos = {
-    'quanto vale um charizard ex 199?': '!carta charizard ex 199',
-    'Quanto custa o Pikachu 25/102': '!carta pikachu 25/102',
+    'quanto vale a elsa 207?': '!carta elsa 207',
+    'Quanto custa o Stitch 23/204': '!carta stitch 23/204',
     'qual o preço do umbreon vmax?': '!carta umbreon vmax',
     'valor da mew ex': '!carta mew ex',
-    'alguém tem pikachu pra trocar?': '!quemtem pikachu',
-    'Alguem aí tem um Charizard?': '!quemtem charizard',
+    'alguém tem stitch pra trocar?': '!quemtem stitch',
+    'Alguem aí tem uma Elsa?': '!quemtem elsa',
     'quem tem mewtwo': '!quemtem mewtwo',
     'quais as cartas da ana?': '!troca ana',
     'trocas do @wender': '!troca wender',

@@ -13,7 +13,7 @@ import { appData } from '../core/normalize';
 import * as P from '../core/personalization';
 import { headlineUSD } from '../core/pricing';
 import { resolveScan, ScanOutcome } from '../core/scan';
-import { TcgdexClient } from '../core/tcgdex';
+import { LorcastClient } from '../core/lorcast';
 import { getClaudeKey, setClaudeKey } from './secrets';
 import { supabase } from './supabase';
 import { cardsOf } from './trades';
@@ -49,7 +49,7 @@ type Store = {
   resetPassword: (email: string) => Promise<string | null>;
   signInOAuth: (provider: 'google' | 'apple') => Promise<string | null>;
   // catálogo
-  tcg: TcgdexClient;
+  tcg: LorcastClient;
   catalogSets: CardSet[];
   loadSets: () => Promise<string | null>;
   setCards: Record<string, Card[]>;
@@ -105,7 +105,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [tradeCards, setTradeCards] = useState<TradeCard[]>([]);
   const cache = useRef<Record<string, { card: Card; set: CardSet | null }>>({});
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const tcg = useMemo(() => new TcgdexClient(), []);
+  const tcg = useMemo(() => new LorcastClient(), []);
   const started = useRef(false);
   // Segurança da nuvem: só grava depois de ler a versão da nuvem (senão a cópia do aparelho
   // poderia apagar cartas salvas de outro aparelho) e tenta de novo sozinho quando falha.
@@ -393,7 +393,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const identify = useCallback(async (base64Jpeg: string) => {
     if (!claudeKey) throw new ClaudeError('no_key', 'Para escanear, salve a sua chave do Claude em Perfil.');
     const id = await new ClaudeClient(claudeKey).identify(base64Jpeg);
-    const out = await resolveScan(id, dataRef.current, (name, number, official) => tcg.find(name, number, official));
+    const out = await resolveScan(id, dataRef.current, (name, number, official, setCode) => tcg.find(name, number, official, setCode));
     if (out.kind === 'found') remember(out.card, out.set);
     return out;
   }, [claudeKey, remember, tcg]);

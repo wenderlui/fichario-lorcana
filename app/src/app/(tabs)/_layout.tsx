@@ -4,7 +4,7 @@ import { Tabs, type BottomTabBarProps } from 'expo-router/js-tabs';
 import React from 'react';
 import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Pokeball, useTheme } from '../../components/ui';
+import { Tinteiro, useTheme } from '../../components/ui';
 import { useStore } from '../../lib/store';
 import { supabaseConfigured } from '../../lib/supabase';
 
@@ -15,7 +15,7 @@ const TABS = [
   { name: 'perfil', href: '/perfil', label: 'Perfil', icon: 'person-circle' },
 ] as const;
 
-/** Barra de baixo com a Pokébola no meio para escanear. */
+/** Barra de baixo com o tinteiro no meio para escanear. */
 function TabBar({ state }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { top, surface, line, muted } = useTheme();
@@ -41,7 +41,7 @@ function TabBar({ state }: BottomTabBarProps) {
       <Pressable accessibilityRole="button" accessibilityLabel="Escanear carta" onPress={() => router.push('/escanear')}
         style={{ flex: 1, alignItems: 'center', marginTop: -24, gap: 3 }}>
         <View style={{ shadowColor: '#000', shadowOpacity: 0.35, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 6, borderRadius: 40 }}>
-          <Pokeball size={62} />
+          <Tinteiro size={62} />
         </View>
         <Text style={{ fontSize: 11, fontWeight: '800', color: muted }}>Escanear</Text>
       </Pressable>

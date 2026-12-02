@@ -30,18 +30,18 @@ test.before(async () => {
   process.env.CLAUDE_TIMEOUT_MS = '300';
   // Busca de cartas falsa, para não depender da internet
   const cards = require('../src/cards');
-  cards.searchCards = async (q) => [{ name: 'Charizard ex', number: '199', setName: '151', setTotal: 165, rarity: 'Special illustration rare', priceUsd: 239.07, priceEur: 210, prices: [{ variant: 'Holo', market: 239.07 }] }];
+  cards.searchCards = async (q) => [{ name: 'Elsa - Spirit of Winter', number: '207', setName: 'The First Chapter', setCode: '1', setTotal: null, ink: 'Ametista', rarity: 'Encantada', priceUsd: 934.63, prices: [{ variant: 'Foil', market: 934.63 }] }];
 });
 test.after(() => servidor.close());
 
 test('pergunta → ferramenta → resposta, com memória e limite por pessoa', async () => {
   const { conversar } = require('../src/conversa');
   respostas = [
-    { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'tu_1', name: 'buscar_carta', input: { consulta: 'charizard ex 199' } }] },
-    { stop_reason: 'end_turn', content: [{ type: 'text', text: 'O *Charizard ex 199* da 151 está uns US$ 239.' }] },
+    { stop_reason: 'tool_use', content: [{ type: 'tool_use', id: 'tu_1', name: 'buscar_carta', input: { consulta: 'elsa 207' } }] },
+    { stop_reason: 'end_turn', content: [{ type: 'text', text: 'A *Elsa - Spirit of Winter 207* da The First Chapter está uns US$ 934.' }] },
   ];
-  const r1 = await conversar({ chat: 'grupo1', pessoa: 'ana', nome: 'Ana', texto: 'quanto vale o charizard ex 199?' });
-  assert.match(r1.texto, /Charizard ex 199/);
+  const r1 = await conversar({ chat: 'grupo1', pessoa: 'ana', nome: 'Ana', texto: 'quanto vale a elsa 207?' });
+  assert.match(r1.texto, /Elsa - Spirit of Winter 207/);
 
   const [p1, p2] = pedidos;
   assert.strictEqual(p1.corpo.model, 'claude-opus-5-5');
@@ -51,7 +51,7 @@ test('pergunta → ferramenta → resposta, com memória e limite por pessoa', a
   assert.match(p1.corpo.messages[0].content, /^Ana: quanto vale/);
   const resultado = p2.corpo.messages.at(-1).content[0];
   assert.strictEqual(resultado.type, 'tool_result');
-  assert.match(JSON.stringify(resultado.content), /239\.07/);
+  assert.match(JSON.stringify(resultado.content), /934\.63/);
 
   // Segunda pergunta no mesmo chat leva a conversa anterior junto
   respostas = [{ stop_reason: 'end_turn', content: [{ type: 'text', text: 'O reverse não tem preço na base.' }] }];
@@ -77,8 +77,8 @@ test('recusa do modelo vira uma resposta educada', async () => {
 test('sem crédito no Claude: responde no modo grátis em vez de dar erro', async () => {
   const { conversar } = require('../src/conversa');
   respostas = [{ erro: 400 }];
-  const r = await conversar({ chat: 'grupo3', pessoa: 'caio', nome: 'Caio', texto: 'alguém tem pikachu pra trocar?' });
-  assert.deepStrictEqual(r, { comando: '!quemtem pikachu' });
+  const r = await conversar({ chat: 'grupo3', pessoa: 'caio', nome: 'Caio', texto: 'alguém tem stitch pra trocar?' });
+  assert.deepStrictEqual(r, { comando: '!quemtem stitch' });
 });
 
 test('pedido de personalização ao bot: o Claude sabe que é no app', async () => {

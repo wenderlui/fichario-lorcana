@@ -1,13 +1,13 @@
-// Peças visuais com cara de Pokédex: topo vermelho com lente e LEDs, visor de LCD,
-// Pokébola, botões, selos e o aviso com Desfazer.
+// Peças visuais do fichário: topo na cor da tinta com lente e LEDs, visor de LCD,
+// tinteiro (o botão de escanear), botões, selos e o aviso com Desfazer.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EnergyType } from '../core/models';
+import { Ink } from '../core/models';
 import { useStore } from '../lib/store';
-import { FIXED, THEME_COLORS, TYPE_COLOR, TYPE_ICON, usePalette } from '../lib/theme';
+import { FIXED, THEME_COLORS, INK_COLOR, INK_ICON, usePalette } from '../lib/theme';
 
 export const font = {
   display: { fontWeight: '800' as const, letterSpacing: -0.5 },
@@ -43,7 +43,7 @@ export function Lens({ size = 46 }: { size?: number }) {
   );
 }
 
-/** Topo da tela na cor do tema, com a lente da Pokédex. */
+/** Topo da tela na cor do tema, com a lente. */
 export function DexHeader({ children, right, left, lens = true }: { children?: React.ReactNode; right?: React.ReactNode; left?: React.ReactNode; lens?: boolean }) {
   const { top, deep } = useTheme();
   const insets = useSafeAreaInsets();
@@ -71,13 +71,14 @@ export const LcdText = ({ children, size = 14, dim }: { children: React.ReactNod
   <Text style={[font.mono, { color: dim ? FIXED.lcdDim : FIXED.lcdText, fontSize: size }]}>{children}</Text>
 );
 
-export function Pokeball({ size = 62 }: { size?: number }) {
+/** Tinteiro: o botão de escanear, um círculo azul-noite com borda dourada e uma gota de tinta. */
+export function Tinteiro({ size = 62 }: { size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', borderWidth: size * 0.055, borderColor: FIXED.ink, backgroundColor: '#fff' }}>
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '45%', backgroundColor: FIXED.pokeball }} />
-      <View style={{ position: 'absolute', top: '45%', left: 0, right: 0, height: '10%', backgroundColor: FIXED.ink }} />
-      <View style={{ position: 'absolute', top: '50%', left: '50%', width: size * 0.34, height: size * 0.34, marginLeft: -size * 0.17, marginTop: -size * 0.17,
-        borderRadius: size, backgroundColor: '#fff', borderWidth: size * 0.07, borderColor: FIXED.ink }} />
+    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', borderWidth: size * 0.07, borderColor: FIXED.gold,
+      backgroundColor: FIXED.brand, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ position: 'absolute', top: size * 0.08, left: size * 0.08, right: size * 0.08, bottom: size * 0.08, borderRadius: size,
+        borderWidth: size * 0.025, borderColor: 'rgba(255,255,255,0.25)' }} />
+      <Ionicons name="water" size={size * 0.42} color="#fff" />
     </View>
   );
 }
@@ -103,10 +104,10 @@ export function Tag({ text, color }: { text: string; color: string }) {
   return <Text style={{ fontSize: 10.5, fontWeight: '900', color, backgroundColor: color + '2E', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5, overflow: 'hidden' }}>{text}</Text>;
 }
 
-export function Energy({ type, size = 20 }: { type: EnergyType; size?: number }) {
+export function InkDot({ type, size = 20 }: { type: Ink; size?: number }) {
   return (
-    <View accessibilityLabel={type} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: TYPE_COLOR[type], alignItems: 'center', justifyContent: 'center' }}>
-      <Ionicons name={TYPE_ICON[type] as any} size={size * 0.58} color="#fff" />
+    <View accessibilityLabel={type} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: INK_COLOR[type], alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={INK_ICON[type] as any} size={size * 0.58} color="#fff" />
     </View>
   );
 }

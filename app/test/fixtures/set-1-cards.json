@@ -1,0 +1,184 @@
+[
+ {
+  "id": "crd_d9f3b86af85f48579ed9d0d7ce0de129",
+  "name": "Ariel",
+  "version": "On Human Legs",
+  "layout": "normal",
+  "released_at": "2023-08-18",
+  "image_uris": {
+   "digital": {
+    "small": "https://cards.lorcast.io/card/digital/small/crd_d9f3b86af85f48579ed9d0d7ce0de129.avif?1709690747",
+    "normal": "https://cards.lorcast.io/card/digital/normal/crd_d9f3b86af85f48579ed9d0d7ce0de129.avif?1709690747",
+    "large": "https://cards.lorcast.io/card/digital/large/crd_d9f3b86af85f48579ed9d0d7ce0de129.avif?1709690747"
+   }
+  },
+  "cost": 4,
+  "inkwell": true,
+  "ink": "Amber",
+  "inks": null,
+  "type": [
+   "Character"
+  ],
+  "rarity": "Uncommon",
+  "collector_number": "1",
+  "lang": "en",
+  "tcgplayer_id": 494102,
+  "set": {
+   "id": "set_7ecb0e0c71af496a9e0110e23824e0a5",
+   "code": "1",
+   "name": "The First Chapter"
+  },
+  "prices": {
+   "usd": "0.1",
+   "usd_foil": "0.61"
+  },
+  "purchase_uris": {
+   "tcgplayer": "https://www.tcgplayer.com/product/494102"
+  }
+ },
+ {
+  "id": "crd_be92bba983424f2f9546f237e65ce357",
+  "name": "Ariel",
+  "version": "Spectacular Singer",
+  "layout": "normal",
+  "released_at": "2023-08-18",
+  "image_uris": {
+   "digital": {
+    "small": "https://cards.lorcast.io/card/digital/small/crd_be92bba983424f2f9546f237e65ce357.avif?1709690747",
+    "normal": "https://cards.lorcast.io/card/digital/normal/crd_be92bba983424f2f9546f237e65ce357.avif?1709690747",
+    "large": "https://cards.lorcast.io/card/digital/large/crd_be92bba983424f2f9546f237e65ce357.avif?1709690747"
+   }
+  },
+  "cost": 3,
+  "inkwell": true,
+  "ink": "Amber",
+  "inks": null,
+  "type": [
+   "Character"
+  ],
+  "rarity": "Super_rare",
+  "collector_number": "2",
+  "lang": "en",
+  "tcgplayer_id": 504451,
+  "set": {
+   "id": "set_7ecb0e0c71af496a9e0110e23824e0a5",
+   "code": "1",
+   "name": "The First Chapter"
+  },
+  "prices": {
+   "usd": "3.05",
+   "usd_foil": "15.4"
+  },
+  "purchase_uris": {
+   "tcgplayer": "https://www.tcgplayer.com/product/504451"
+  }
+ },
+ {
+  "id": "crd_22373df684c0420ea90d2f8508ac096c",
+  "name": "Plasma Blaster",
+  "layout": "normal",
+  "released_at": "2023-08-18",
+  "image_uris": {
+   "digital": {
+    "small": "https://cards.lorcast.io/card/digital/small/crd_22373df684c0420ea90d2f8508ac096c.avif?1709690747",
+    "normal": "https://cards.lorcast.io/card/digital/normal/crd_22373df684c0420ea90d2f8508ac096c.avif?1709690747",
+    "large": "https://cards.lorcast.io/card/digital/large/crd_22373df684c0420ea90d2f8508ac096c.avif?1709690747"
+   }
+  },
+  "cost": 3,
+  "inkwell": true,
+  "ink": "Steel",
+  "inks": null,
+  "type": [
+   "Item"
+  ],
+  "rarity": "Rare",
+  "collector_number": "204",
+  "lang": "en",
+  "tcgplayer_id": 508929,
+  "set": {
+   "id": "set_7ecb0e0c71af496a9e0110e23824e0a5",
+   "code": "1",
+   "name": "The First Chapter"
+  },
+  "prices": {
+   "usd": "0.14",
+   "usd_foil": "0.72"
+  },
+  "purchase_uris": {
+   "tcgplayer": "https://www.tcgplayer.com/product/508929"
+  }
+ },
+ {
+  "id": "crd_a9c86e6316084d76a03b32be95977091",
+  "name": "Hades",
+  "version": "King of Olympus",
+  "layout": "normal",
+  "released_at": "2023-08-18",
+  "image_uris": {
+   "digital": {
+    "small": "https://cards.lorcast.io/card/digital/small/crd_a9c86e6316084d76a03b32be95977091.avif?1709690747",
+    "normal": "https://cards.lorcast.io/card/digital/normal/crd_a9c86e6316084d76a03b32be95977091.avif?1709690747",
+    "large": "https://cards.lorcast.io/card/digital/large/crd_a9c86e6316084d76a03b32be95977091.avif?1709690747"
+   }
+  },
+  "cost": 8,
+  "inkwell": true,
+  "ink": "Amber",
+  "inks": null,
+  "type": [
+   "Character"
+  ],
+  "rarity": "Enchanted",
+  "collector_number": "205",
+  "lang": "en",
+  "tcgplayer_id": 510148,
+  "set": {
+   "id": "set_7ecb0e0c71af496a9e0110e23824e0a5",
+   "code": "1",
+   "name": "The First Chapter"
+  },
+  "prices": {
+   "usd_foil": "97.65"
+  },
+  "purchase_uris": {
+   "tcgplayer": "https://www.tcgplayer.com/product/510148"
+  }
+ },
+ {
+  "id": "crd_cbc18e77d7ec4d50bf19650a9a559686",
+  "name": "Elsa",
+  "version": "Spirit of Winter",
+  "layout": "normal",
+  "released_at": "2023-08-18",
+  "image_uris": {
+   "digital": {
+    "small": "https://cards.lorcast.io/card/digital/small/crd_cbc18e77d7ec4d50bf19650a9a559686.avif?1709690747",
+    "normal": "https://cards.lorcast.io/card/digital/normal/crd_cbc18e77d7ec4d50bf19650a9a559686.avif?1709690747",
+    "large": "https://cards.lorcast.io/card/digital/large/crd_cbc18e77d7ec4d50bf19650a9a559686.avif?1709690747"
+   }
+  },
+  "cost": 8,
+  "inkwell": true,
+  "ink": "Amethyst",
+  "inks": null,
+  "type": [
+   "Character"
+  ],
+  "rarity": "Enchanted",
+  "collector_number": "207",
+  "lang": "en",
+  "tcgplayer_id": 510153,
+  "set": {
+   "id": "set_7ecb0e0c71af496a9e0110e23824e0a5",
+   "code": "1",
+   "name": "The First Chapter"
+  },
+  "prices": {
+   "usd_foil": "934.63"
+  },
+  "purchase_uris": {
+   "tcgplayer": "https://www.tcgplayer.com/product/510153"
+  }
+ }
+]

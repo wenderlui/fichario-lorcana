@@ -4,8 +4,8 @@ import { createClient } from '@/lib/supabase/server';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Fichário TCG',
-  description: 'Trocas de cartas Pokémon entre amigos',
+  title: 'Fichário Lorcana',
+  description: 'Trocas de cartas de Disney Lorcana entre amigos',
 };
 
 export const viewport: Viewport = { width: 'device-width', initialScale: 1 };

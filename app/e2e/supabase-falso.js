@@ -17,10 +17,10 @@ const db = {
   ],
   fichario_state: [],
   trade_cards: [
-    { id: 1, owner_id: ANA, card_id: 'sv03.5-199', name: 'Charizard ex', number: '199', set_name: '151', rarity: 'SIR', image: null, price_usd: 240.5, condition: 'NM', quantity: 1 },
-    { id: 2, owner_id: ANA, card_id: 'sv03.5-25', name: 'Pikachu', number: '025', set_name: '151', rarity: 'C', image: null, price_usd: 0.4, condition: 'LP', quantity: 3 },
-    { id: 3, owner_id: BIA, card_id: 'base1-4', name: 'Charizard', number: '4', set_name: 'Base Set', rarity: 'HR', image: null, price_usd: 400, condition: 'MP', quantity: 1 },
-    { id: 4, owner_id: ME, card_id: 'sv03.5-6', name: 'Charmander', number: '006', set_name: '151', rarity: 'C', image: null, price_usd: 0.3, condition: 'NM', quantity: 2 },
+    { id: 1, owner_id: ANA, card_id: '1-207', name: 'Elsa - Spirit of Winter', number: '207', set_name: 'The First Chapter', rarity: 'EN', image: null, price_usd: 934.63, condition: 'NM', quantity: 1 },
+    { id: 2, owner_id: ANA, card_id: '1-23', name: 'Stitch - Rock Star', number: '23', set_name: 'The First Chapter', rarity: 'C', image: null, price_usd: 0.4, condition: 'LP', quantity: 3 },
+    { id: 3, owner_id: BIA, card_id: '11-125', name: 'Elsa - Concerned Sister', number: '125', set_name: 'Winterspell', rarity: 'U', image: null, price_usd: 25, condition: 'MP', quantity: 1 },
+    { id: 4, owner_id: ME, card_id: '1-1', name: 'Ariel - On Human Legs', number: '1', set_name: 'The First Chapter', rarity: 'U', image: null, price_usd: 0.3, condition: 'NM', quantity: 2 },
   ],
   trade_requests: [
     { id: 1, from_user: BIA, to_user: ME, wanted_card_id: 4, offered_card_id: 3, message: 'Topa?', status: 'pendente', created_at: '2026-11-20T10:00:00Z' },

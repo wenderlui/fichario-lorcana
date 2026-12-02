@@ -1,25 +1,23 @@
 import { useColorScheme } from 'react-native';
-import { EnergyType } from '../core/models';
+import { Ink } from '../core/models';
 
-export const TYPE_COLOR: Record<EnergyType, string> = {
-  fire: '#E25B32', water: '#3383D6', grass: '#4C9A47', lightning: '#E0A90E', psychic: '#9455C2', fighting: '#B86A37',
-  dark: '#3F4459', metal: '#7A8794', dragon: '#6B5BC9', fairy: '#D86BA8', colorless: '#9097A3',
+/** Cor de cada tinta de Lorcana. */
+export const INK_COLOR: Record<Ink, string> = {
+  amber: '#E8A317', amethyst: '#7D3F8C', emerald: '#2E8B3E', ruby: '#C8102E', sapphire: '#0E7CC0', steel: '#8C96A3',
 };
 
-/** Cores do topo de Pokédex conforme o tema escolhido. */
-export const THEME_COLORS: Record<EnergyType, [string, string]> = {
-  fire: ['#DC2F3A', '#B21E2A'], water: ['#2C72D6', '#1B4FA0'], grass: ['#2C9450', '#1D6B37'], lightning: ['#C98A0A', '#8F6200'],
-  psychic: ['#8A47BF', '#62308E'], dark: ['#3A3F55', '#23263A'], fighting: ['#B4602F', '#86421C'], metal: ['#5F6B78', '#414A55'],
-  dragon: ['#5B4BB8', '#3D3185'], fairy: ['#C2508F', '#913766'], colorless: ['#6D7584', '#4C5361'],
+/** Cores do topo do app conforme a tinta escolhida como tema. */
+export const THEME_COLORS: Record<Ink, [string, string]> = {
+  amber: ['#C98A0A', '#8F6200'], amethyst: ['#7A3B8A', '#552764'], emerald: ['#2A8040', '#1C5C2D'],
+  ruby: ['#C41E3A', '#8E1429'], sapphire: ['#1670B8', '#0F4F86'], steel: ['#5F6B78', '#414A55'],
 };
 
-export const TYPE_ICON: Record<EnergyType, string> = {
-  fire: 'flame', water: 'water', grass: 'leaf', lightning: 'flash', psychic: 'eye', fighting: 'hand-left',
-  dark: 'moon', metal: 'shield', dragon: 'bonfire', fairy: 'sparkles', colorless: 'star',
+export const INK_ICON: Record<Ink, string> = {
+  amber: 'sunny', amethyst: 'diamond', emerald: 'leaf', ruby: 'flame', sapphire: 'water', steel: 'shield',
 };
 
 export const FIXED = {
-  pokeball: '#DC2F3A', ink: '#16171C', lens: '#2A8FE6', lcd: '#0F2B25', lcdText: '#7DF0B6', lcdDim: '#3E8C6C',
+  brand: '#1E2A5A', ink: '#16171C', lens: '#2A8FE6', lcd: '#0F2B25', lcdText: '#7DF0B6', lcdDim: '#3E8C6C',
   gold: '#C9921B', good: '#1C8A57', bad: '#C8332D', frameA: '#F8DC57', frameB: '#E4B11F',
 };
 

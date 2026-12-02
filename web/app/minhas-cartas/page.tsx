@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { formatUsd, type Card } from '@/lib/tcgdex';
+import { formatUsd, type Card } from '@/lib/lorcast';
 import { CONDITIONS, type TradeCard } from '@/lib/types';
 
 export default function MinhasCartas() {
@@ -76,7 +76,7 @@ export default function MinhasCartas() {
   return (
     <>
       <h1>Minhas cartas de troca</h1>
-      <p className="muted">Busque pelo nome em inglês. Dica: coloque o número para achar direto, ex: “charizard ex 199”.</p>
+      <p className="muted">Busque pelo nome em inglês. Dica: coloque o número para achar direto, ex: “elsa 207”.</p>
 
       <form className="row" onSubmit={search}>
         <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Nome da carta" />
@@ -106,7 +106,7 @@ export default function MinhasCartas() {
                   {c.setName} · #{c.number}
                   {c.setTotal ? `/${c.setTotal}` : ''}
                 </div>
-                {c.rarity && <div className="meta">{c.rarity}</div>}
+                {(c.rarity || c.ink) && <div className="meta">{[c.ink, c.rarity].filter(Boolean).join(' · ')}</div>}
                 <div className="price">{formatUsd(c.priceUsd)}</div>
                 <button className="btn small primary" onClick={() => add(c)}>
                   {added === c.id ? 'Adicionada ✓' : 'Adicionar'}

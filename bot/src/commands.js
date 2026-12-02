@@ -1,34 +1,34 @@
 // Comandos do bot. Cada função recebe `reply(conteudo)` para responder.
-const { searchCards, cardCaption, usd } = require('./cards');
+const { searchCards, cardCaption, usd, imagemJpeg } = require('./cards');
 const db = require('./db');
 const { comandoDesconhecido } = require('./seguranca');
 
 const INICIO = Date.now();
 
 const SITE_URL = (process.env.SITE_URL || '').replace(/\/$/, '');
-const APP_URL = (process.env.APP_URL || 'https://wenderlui.github.io/fichario-tcg/app').replace(/\/$/, '');
+const APP_URL = (process.env.APP_URL || 'https://wenderlui.github.io/fichario-lorcana/app').replace(/\/$/, '');
 
-const PERSONALIZAR = `🎨 *Personalizar é no app*, cada um no seu: cor, fichário 3×3 ou 4×4, tela de início, álbuns e meta.\nAbra ${APP_URL}/personalizar (ou *Perfil › Personalizar com IA*) e peça do seu jeito, ex.: _deixa tudo azul e começa pela lista de desejos_.\nO app mostra o que vai mudar antes de aplicar e dá para desfazer.\nAqui no grupo eu não mudo o app de ninguém 🙂`;
+const PERSONALIZAR = `🎨 *Personalizar é no app*, cada um no seu: cor, fichário 3×3 ou 4×4, tela de início, álbuns e meta.\nAbra ${APP_URL}/personalizar (ou *Perfil › Personalizar com IA*) e peça do seu jeito, ex.: _deixa tudo na cor da tinta Safira e começa pela lista de desejos_.\nO app mostra o que vai mudar antes de aplicar e dá para desfazer.\nAqui no grupo eu não mudo o app de ninguém 🙂`;
 
-const AJUDA = `🃏 *Fichário TCG — comandos*
+const AJUDA = `🃏 *Fichário Lorcana — comandos*
 
-*!carta charizard ex 199* — preço e raridade
+*!carta elsa 207* — preço, tinta e raridade
 📷 Foto da carta com legenda *!carta* — identifica pela foto
 ↩️ Ou responda uma foto com *!carta*
 
 *!troca wender* — cartas de troca de alguém
-*!quemtem pikachu* — quem tem essa carta pra trocar
+*!quemtem stitch* — quem tem essa carta pra trocar
 *!galera* — quem está cadastrado
 *!site* — link do site de trocas
 *!personalizar* — como mudar a cor e o visual do seu app
 *!status* — ver se o bot, a base de cartas e o banco estão funcionando
 
-💬 *Ou só converse comigo:* comece com "bot" ou me marque com @. Ex.: _bot, quanto vale um charizard ex 199?_ ou _bot, alguém tem pikachu pra trocar?_
+💬 *Ou só converse comigo:* comece com "bot" ou me marque com @. Ex.: _bot, quanto vale a elsa 207?_ ou _bot, alguém tem stitch pra trocar?_
 No privado, é só mandar a mensagem ou a foto.`;
 
 async function sendCardResults(cards, reply, intro = '') {
   if (!cards.length) {
-    return reply({ text: `${intro}Não achei essa carta 😕\nTente o nome em inglês e o número, ex: *!carta pikachu 25*` });
+    return reply({ text: `${intro}Não achei essa carta 😕\nTente o nome em inglês e o número, ex: *!carta stitch 23*` });
   }
   const [best, ...others] = cards;
   let caption = intro + cardCaption(best);
@@ -38,9 +38,10 @@ async function sendCardResults(cards, reply, intro = '') {
       others.slice(0, 4).map((c) => `• ${c.name} — ${c.setName} #${c.number} · ${usd(c.priceUsd)}`).join('\n');
   }
   if (best.image) {
-    // Se a imagem não carregar (site de imagens fora do ar), manda só o texto.
+    // A Lorcast só tem AVIF: converte para JPEG. Se não der (sem o sharp, imagem fora do ar), manda só o texto.
     try {
-      return await reply({ image: { url: best.image }, caption });
+      const jpeg = await imagemJpeg(best.image);
+      if (jpeg) return await reply({ image: jpeg, mimetype: 'image/jpeg', caption });
     } catch (err) {
       console.error('Imagem da carta falhou, mandando só o texto:', err.message);
     }
@@ -63,7 +64,7 @@ async function handleCommand(text, reply) {
     case 'carta':
     case 'preco':
     case 'preço': {
-      if (!arg) return reply({ text: 'Manda o nome da carta, ex: *!carta charizard ex 199*\nOu uma foto com a legenda *!carta*' });
+      if (!arg) return reply({ text: 'Manda o nome da carta, ex: *!carta elsa 207*\nOu uma foto com a legenda *!carta*' });
       const cards = await searchCards(arg);
       return sendCardResults(cards, reply);
     }
@@ -94,7 +95,7 @@ async function handleCommand(text, reply) {
 
     case 'quemtem': {
       if (!db.supabase) return reply({ text: 'Banco de dados não configurado.' });
-      if (arg.length < 2) return reply({ text: 'Manda o nome, ex: *!quemtem charizard*' });
+      if (arg.length < 2) return reply({ text: 'Manda o nome, ex: *!quemtem elsa*' });
       const rows = await db.whoHas(arg);
       if (!rows.length) return reply({ text: `Ninguém tem *${arg}* pra troca ainda.` });
       return reply({
@@ -129,14 +130,14 @@ async function handleCommand(text, reply) {
 async function statusText() {
   const { hasClaude, MODEL } = require('./claude');
   // Mesma busca dos comandos, que já tenta de novo se a primeira falhar.
-  const tcgdex = await require('./cards').getCard('base1-4').then(Boolean).catch(() => false);
+  const lorcast = await require('./cards').getCard('1-207').then(Boolean).catch(() => false);
   const banco = await db.ping().catch(() => false);
   const min = Math.round((Date.now() - INICIO) / 60000);
   const ligado = min < 60 ? `${min} min` : `${Math.floor(min / 60)} h ${min % 60} min`;
   return [
     '🩺 *Status do bot*',
     `• Ligado há ${ligado}`,
-    `• Base de cartas (TCGdex): ${tcgdex ? '✅' : '❌ fora do ar'}`,
+    `• Base de cartas (Lorcast): ${lorcast ? '✅' : '❌ fora do ar'}`,
     `• Banco de trocas: ${db.supabase ? (banco ? '✅' : '❌ fora do ar') : '⚪ não configurado'}`,
     `• Claude (foto e conversa livre): ${hasClaude ? `✅ ${MODEL}` : '⚪ modo grátis'}`,
   ].join('\n');
@@ -144,7 +145,7 @@ async function statusText() {
 
 async function handlePhoto(buffer, mimetype, reply) {
   if (!require('./claude').hasClaude) {
-    return reply({ text: '📷 Identificar pela foto precisa do Claude, que ainda não está ligado neste bot.\nMande o nome e o número da carta: *!carta charizard ex 199*' });
+    return reply({ text: '📷 Identificar pela foto precisa do Claude, que ainda não está ligado neste bot.\nMande o nome e o número da carta: *!carta elsa 207*' });
   }
   const { identifyCard } = require('./vision');
   const id = await identifyCard(buffer, mimetype);
@@ -152,8 +153,8 @@ async function handlePhoto(buffer, mimetype, reply) {
     return reply({ text: 'Não consegui ler a carta 😕 Tenta uma foto mais de perto, reta e com boa luz.' });
   }
   const query = id.number ? `${id.name} ${id.number}` : id.name;
-  const cards = await searchCards(query, { total: id.set_total });
-  const intro = `📷 Identifiquei: _${id.name}${id.number ? ` #${id.number}${id.set_total ? `/${id.set_total}` : ''}` : ''}_\n\n`;
+  const cards = await searchCards(query, { set: id.set_code });
+  const intro = `📷 Identifiquei: _${id.name}${id.number ? ` #${id.number}${id.set_total ? `/${id.set_total}` : ''}` : ''}${id.set_code ? ` · coleção ${id.set_code}` : ''}_\n\n`;
   return sendCardResults(cards, reply, intro);
 }
 

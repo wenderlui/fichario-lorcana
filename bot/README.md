@@ -7,23 +7,23 @@ Lê o mesmo banco (veja [`../supabase`](../supabase)) com a chave `service_role`
 
 | Comando | O que faz |
 |---|---|
-| `!carta charizard ex 199` | Preço, raridade e foto da carta |
+| `!carta elsa 207` | Preço, tinta, raridade e foto da carta |
 | Foto com legenda `!carta` | Identifica a carta pela foto (Claude) e mostra o preço |
 | Responder uma foto com `!carta` | Mesma coisa, para fotos já enviadas |
 | `!troca wender` | Lista as cartas de troca de alguém |
-| `!quemtem pikachu` | Quem tem essa carta para trocar |
+| `!quemtem stitch` | Quem tem essa carta para trocar |
 | `!galera` | Quem está cadastrado |
 | `!site` | Link do site |
 | `!grupo` | Mostra o id do grupo (para configurar) |
 | `!personalizar` | Explica que a personalização é no app (cor, fichário, tela de início) e manda o link |
-| `!status` | Mostra se o bot, a base de cartas (TCGdex) e o banco estão funcionando |
+| `!status` | Mostra se o bot, a base de cartas (Lorcast) e o banco estão funcionando |
 | `!ajuda` | Lista os comandos |
 
 Comando errado não fica sem resposta: o bot avisa e sugere o mais parecido (ex.: `!cartaa` → "Você quis dizer !carta?").
 
 ## O que o bot faz quando algo dá errado
 
-- **Base de cartas (TCGdex) ou banco fora do ar:** tenta de novo uma vez. Se continuar, avisa "não respondeu agora, tenta em 1 minuto", em vez de dizer "não achei" ou "ninguém tem".
+- **Base de cartas (Lorcast) ou banco fora do ar:** tenta de novo uma vez. Se continuar, avisa "não respondeu agora, tenta em 1 minuto", em vez de dizer "não achei" ou "ninguém tem".
 - **Demora:** nenhuma resposta passa de 1 minuto. Passou disso, ele avisa que demorou.
 - **Imagem da carta não carregou:** manda só o texto com o preço.
 - **Muitas mensagens seguidas da mesma pessoa** (mais de 8 por minuto, `LIMITE_POR_MINUTO`): avisa uma vez e espera.
@@ -38,13 +38,13 @@ Os comandos também aparecem no app, na tela "Bot do WhatsApp" (`app/src/app/bot
 ## Conversa normal (com o Claude)
 
 Além dos comandos com `!`, dá para conversar:
-- **No grupo:** comece com "bot" ou "fichário", marque o bot com @ ou responda uma mensagem dele. Ex.: _bot, quanto vale um charizard ex 199?_ ou _bot, alguém tem pikachu pra trocar?_
+- **No grupo:** comece com "bot" ou "fichário", marque o bot com @ ou responda uma mensagem dele. Ex.: _bot, quanto vale a elsa 207?_ ou _bot, alguém tem stitch pra trocar?_
 - **No privado:** é só mandar a mensagem ou a foto da carta.
 
 **Modo grátis (sem chave do Claude):** o bot entende as perguntas mais comuns por palavras-chave e responde com os mesmos dados dos comandos: _quanto vale…_, _alguém tem…_, _cartas da ana_, _quem está cadastrado_, _link do site_. Pergunta fora disso recebe a lista de exemplos. Foto precisa do Claude.
 **Com a chave do Claude:** a conversa fica livre, ele entende qualquer jeito de perguntar e identifica a carta pela foto. Se o Claude falhar (sem crédito, fora do ar), o bot volta sozinho para o modo grátis.
 
-O Claude usa ferramentas que só **leem** dados: a busca de cartas na TCGdex e as consultas de troca (quem tem, cartas de alguém, galera). Pela conversa o bot não cadastra, não pede e não aceita trocas: isso é no app ou no site.
+O Claude usa ferramentas que só **leem** dados: a busca de cartas na Lorcast e as consultas de troca (quem tem, cartas de alguém, galera). Pela conversa o bot não cadastra, não pede e não aceita trocas: isso é no app ou no site.
 Para proteger o seu crédito, cada pessoa tem um limite por hora (`CONVERSA_LIMITE_HORA`) e o bot tem um limite por dia (`CONVERSA_LIMITE_DIA`). 
 
 ## Como configurar no Windows (no seu PC)
@@ -52,9 +52,9 @@ Para proteger o seu crédito, cada pessoa tem um limite por hora (`CONVERSA_LIMI
 > ⚠️ Use um **número separado** só para o bot (por exemplo, um chip no WhatsApp Business). Ele usa uma biblioteca não oficial (Baileys), porque a API oficial do WhatsApp não funciona em grupos de amigos. Existe risco de o número ser banido — nunca use o seu número pessoal.
 
 1. **Instale o Node.js**: baixe a versão **LTS** em https://nodejs.org e instale (Avançar, Avançar, Concluir).
-2. **Baixe o projeto**: em https://github.com/wenderlui/fichario-tcg clique em **Code › Download ZIP** e extraia, por exemplo em `C:\fichario-tcg`.
+2. **Baixe o projeto**: em https://github.com/wenderlui/fichario-lorcana clique em **Code › Download ZIP** e extraia, por exemplo em `C:\fichario-lorcana`.
 3. **Pegue as chaves:**
-   - **Supabase**: em https://supabase.com/dashboard/project/jvqqomtyhastgeqwlgvr/settings/api-keys copie a **secret key** (`sb_secret_...`) ou, nas chaves antigas, a **service_role**. Ela é de administrador: só vai no `.env` do bot, nunca no app, no site ou numa mensagem.
+   - **Supabase**: no painel do projeto do Supabase **do Lorcana**, em *Project Settings › API Keys*, copie a **secret key** (`sb_secret_...`) ou, nas chaves antigas, a **service_role**. Ela é de administrador: só vai no `.env` do bot, nunca no app, no site ou numa mensagem.
    - **Claude** (opcional, para foto e conversa livre): em https://console.anthropic.com crie uma conta, coloque crédito em **Billing** e crie uma chave em **API Keys** (`sk-ant-...`). Sem ela, o bot funciona no modo grátis.
 4. **Abra a pasta `bot`** e dê dois cliques em **`iniciar-bot.bat`**. Na primeira vez ele cria o arquivo `.env` e abre no Bloco de Notas. Preencha:
    - `SUPABASE_SERVICE_ROLE_KEY` = a chave secreta do Supabase
@@ -71,7 +71,7 @@ Pronto: mande `!ajuda` ou _bot, oi_ no grupo.
 **Para ele ligar junto com o PC:** aperte **Win + R**, digite `shell:startup`, Enter, e crie ali um atalho para o `iniciar-bot.bat`. Em **Configurações › Sistema › Energia**, deixe o PC **nunca suspender** quando estiver na tomada.
 Se o bot cair, a janela liga ele de novo sozinha em 10 segundos. O celular com o número do bot precisa entrar na internet pelo menos a cada 14 dias, senão o WhatsApp desconecta o bot.
 
-**Testar sem WhatsApp** (no Prompt de Comando, dentro da pasta `bot`): `npm run teste -- "!carta pikachu 25"` ou `npm run teste -- "quanto vale um charizard ex?"`.
+**Testar sem WhatsApp** (no Prompt de Comando, dentro da pasta `bot`): `npm run teste -- "!carta stitch 23"` ou `npm run teste -- "quanto vale a elsa 207?"`.
 
 ## Como configurar no Linux ou Mac
 

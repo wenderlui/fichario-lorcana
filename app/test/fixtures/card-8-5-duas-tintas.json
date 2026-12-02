@@ -1,0 +1,40 @@
+{
+ "id": "crd_2564aee724494e5f99b9688aad48753f",
+ "name": "Antonio Madrigal",
+ "version": "Friend to All",
+ "layout": "normal",
+ "released_at": "2025-05-30",
+ "image_uris": {
+  "digital": {
+   "small": "https://cards.lorcast.io/card/digital/small/crd_2564aee724494e5f99b9688aad48753f.avif?1747506672",
+   "normal": "https://cards.lorcast.io/card/digital/normal/crd_2564aee724494e5f99b9688aad48753f.avif?1747506672",
+   "large": "https://cards.lorcast.io/card/digital/large/crd_2564aee724494e5f99b9688aad48753f.avif?1747506672"
+  }
+ },
+ "cost": 4,
+ "inkwell": true,
+ "ink": null,
+ "inks": [
+  "Amber",
+  "Amethyst"
+ ],
+ "type": [
+  "Character"
+ ],
+ "rarity": "Rare",
+ "collector_number": "5",
+ "lang": "en",
+ "tcgplayer_id": 631703,
+ "set": {
+  "id": "set_e4fe64374c144642a035ee7b8451f990",
+  "code": "8",
+  "name": "Reign of Jafar"
+ },
+ "prices": {
+  "usd": 0.17,
+  "usd_foil": 0.46
+ },
+ "purchase_uris": {
+  "tcgplayer": "https://www.tcgplayer.com/product/631703"
+ }
+}

@@ -1,24 +1,24 @@
 {
   "expo": {
-    "name": "Fichário TCG",
-    "slug": "fichario-tcg",
-    "scheme": "fichariotcg",
+    "name": "Fichário Lorcana",
+    "slug": "fichario-lorcana",
+    "scheme": "fichariolorcana",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "com.wenderlui.fichariotcg",
+      "bundleIdentifier": "com.wenderlui.fichariolorcana",
       "infoPlist": {
-        "NSCameraUsageDescription": "O Fichário TCG usa a câmera para fotografar suas cartas e identificar cada uma.",
-        "NSPhotoLibraryUsageDescription": "O Fichário TCG lê a foto que você escolher para identificar a carta."
+        "NSCameraUsageDescription": "O Fichário Lorcana usa a câmera para fotografar suas cartas e identificar cada uma.",
+        "NSPhotoLibraryUsageDescription": "O Fichário Lorcana lê a foto que você escolher para identificar a carta."
       }
     },
     "android": {
-      "package": "com.wenderlui.fichariotcg",
+      "package": "com.wenderlui.fichariolorcana",
       "adaptiveIcon": {
-        "backgroundColor": "#DC2F3A",
+        "backgroundColor": "#1E2A5A",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -39,8 +39,8 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "O Fichário TCG usa a câmera para fotografar suas cartas e identificar cada uma.",
-          "photosPermission": "O Fichário TCG lê a foto que você escolher para identificar a carta."
+          "cameraPermission": "O Fichário Lorcana usa a câmera para fotografar suas cartas e identificar cada uma.",
+          "photosPermission": "O Fichário Lorcana lê a foto que você escolher para identificar a carta."
         }
       ]
     ],

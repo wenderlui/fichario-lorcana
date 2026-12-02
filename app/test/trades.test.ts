@@ -8,7 +8,7 @@ const card = (id: number, owner: string, cardId: string, price: number | null = 
 const req = (id: number, from: string, to: string, status: T.Status, created: string, extra: Partial<T.TradeRequest> = {}): T.TradeRequest => ({
   id, from_user: from, to_user: to, wanted_card_id: 1, offered_card_id: null, message: null, status, created_at: created,
   from: m(from, from.toUpperCase(), from === 'ana' ? '5511999990000' : null), to: m(to, to.toUpperCase(), to === 'ana' ? '5511999990000' : null),
-  wanted: card(1, to, 'sv03.5-199', 300), offered: null, ...extra,
+  wanted: card(1, to, '1-207', 300), offered: null, ...extra,
 });
 
 describe('trocas', () => {
@@ -49,8 +49,8 @@ describe('trocas', () => {
   });
 
   it('acha na galera as cartas da minha lista de desejos, a mais barata de cada', () => {
-    const cards = [card(1, 'a', 'sv03.5-199', 300), card(2, 'b', 'sv03.5-199', 280), card(3, 'eu', 'base1-4', 1), card(4, 'a', 'base1-4', 500), card(5, 'a', 'z', 1)];
-    expect(T.wishMatches(['base1-4', 'sv03.5-199', 'nada'], cards, 'eu').map((c) => c.id)).toEqual([4, 2]);
+    const cards = [card(1, 'a', '1-207', 300), card(2, 'b', '1-207', 280), card(3, 'eu', '11-125', 1), card(4, 'a', '11-125', 500), card(5, 'a', 'z', 1)];
+    expect(T.wishMatches(['11-125', '1-207', 'nada'], cards, 'eu').map((c) => c.id)).toEqual([4, 2]);
   });
 
   it('repetidas que ainda não estão no site e busca segura', () => {

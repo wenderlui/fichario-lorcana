@@ -8,12 +8,12 @@ import { ActivityIndicator, Pressable, ScrollView, Text, View } from 'react-nati
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CardArt } from '../../components/CardArt';
 import { confirm } from '../../components/confirm';
-import { Button, Card as Box, Chip, Energy, Row, T, Tag, Voltar, useTheme } from '../../components/ui';
+import { Button, Card as Box, Chip, InkDot, Row, T, Tag, Voltar, useTheme } from '../../components/ui';
 import * as C from '../../core/collection';
 import {
-  Card, CardSet, CONDITION_NAME, CONDITIONS, GRADE_NAME, GRADES, isFoil, LANG_NAME, LANGS, OwnedCard, RARITY_NAME, TYPE_NAME, Variant, VARIANT_NAME,
+  Card, CardSet, CONDITION_NAME, CONDITIONS, GRADE_NAME, GRADES, isFoil, LANG_NAME, LANGS, OwnedCard, RARITY_NAME, INK_NAME, VARIANTS, VARIANT_NAME,
 } from '../../core/models';
-import { conditionTable, EUR_USD, explainValue, storeLinks, valueOf } from '../../core/pricing';
+import { conditionTable, explainValue, storeLinks, valueOf } from '../../core/pricing';
 import { money } from '../../core/text';
 import { useStore } from '../../lib/store';
 import { FIXED } from '../../lib/theme';
@@ -44,7 +44,7 @@ export default function CardSheet() {
   const [loading, setLoading] = useState(!initial || initial.card.partial);
   const owned = data.owned[id];
   const [draft, setDraft] = useState<OwnedCard>(owned ?? {
-    quantity: 1, condition: data.settings.defaultCondition, variant: initial && isFoil(initial.card.rarity) ? 'holo' : 'normal', grade: 'none', lang: data.settings.defaultLang,
+    quantity: 1, condition: data.settings.defaultCondition, variant: initial && isFoil(initial.card.rarity) ? 'foil' : 'normal', grade: 'none', lang: data.settings.defaultLang,
   });
   const [trading, setTrading] = useState(false);
 
@@ -53,7 +53,7 @@ export default function CardSheet() {
     fetchCard(id).then((r) => {
       if (r) {
         setCard(r.card); setSet(r.set);
-        if (!owned) setDraft((d) => ({ ...d, variant: isFoil(r.card.rarity) ? 'holo' : 'normal' }));
+        if (!owned) setDraft((d) => ({ ...d, variant: isFoil(r.card.rarity) ? 'foil' : 'normal' }));
       }
       setLoading(false);
     });
@@ -85,7 +85,7 @@ export default function CardSheet() {
           <T size={25} weight="800">{card.name}</T>
           <T size={13} muted weight="700">{set2?.code ?? set2?.name ?? card.setId} {card.number}{card.partial ? '' : ` · ${RARITY_NAME[card.rarity]}`}</T>
           {set2 && <T size={13} muted weight="600">{set2.name}</T>}
-          <Row style={{ gap: 6 }}><Energy type={card.type} /><T size={13} weight="700">{TYPE_NAME[card.type]}</T></Row>
+          <Row style={{ gap: 6 }}>{(card.inks ?? [card.type]).map((i) => <InkDot key={i} type={i} />)}<T size={13} weight="700">{(card.inks ?? [card.type]).map((i) => INK_NAME[i]).join(' e ')}</T></Row>
           {!card.verified && <Tag text="não verificada" color={FIXED.gold} />}
           {loading ? <ActivityIndicator style={{ alignSelf: 'flex-start' }} /> : value ? (
             <>
@@ -107,7 +107,7 @@ export default function CardSheet() {
         <>
       <Options title="Estado" keys={CONDITIONS} names={Object.fromEntries(CONDITIONS.map((c) => [c, c])) as any} value={draft.condition}
         onChange={(condition) => setDraft({ ...draft, condition })} caption={CONDITION_NAME[draft.condition]} />
-      <Options title="Variante" keys={['normal', 'holo', 'reverse', 'first'] as Variant[]} names={VARIANT_NAME} value={draft.variant} onChange={(variant) => setDraft({ ...draft, variant })} />
+      <Options title="Variante" keys={VARIANTS} names={VARIANT_NAME} value={draft.variant} onChange={(variant) => setDraft({ ...draft, variant })} />
       <Options title="Graduação" keys={GRADES} names={GRADE_NAME} value={draft.grade} onChange={(grade) => setDraft({ ...draft, grade })} />
       <Options title="Idioma" keys={LANGS} names={LANG_NAME} value={draft.lang} onChange={(lang) => setDraft({ ...draft, lang })}
         caption="Fica salvo na sua carta. Não muda o valor: a fonte só tem preço das cartas em inglês." />
@@ -166,16 +166,13 @@ export default function CardSheet() {
                 </Row>
               );
             })}
-            {card.prices.eur != null && (
-              <Row style={{ justifyContent: 'space-between', paddingVertical: 7, paddingHorizontal: 6 }}>
-                <T size={14}>Cardmarket (Europa)</T>
-                <View style={{ alignItems: 'flex-end' }}>
-                  <T size={14} weight="800">≈ {money.usd(card.prices.eur * EUR_USD)}</T>
-                  <T size={11} muted>{money.eur(card.prices.eur)}</T>
-                </View>
+            {VARIANTS.filter((v) => card.prices?.usd[v] != null).map((v) => (
+              <Row key={v} style={{ justifyContent: 'space-between', paddingVertical: 7, paddingHorizontal: 6 }}>
+                <T size={14}>{VARIANT_NAME[v]} (TCGplayer)</T>
+                <T size={14} weight="800">{money.usd(card.prices!.usd[v]!)}</T>
               </Row>
-            )}
-            <T size={12} muted style={{ marginTop: 6 }}>Fonte: TCGplayer e Cardmarket pela TCGdex{card.prices.updatedAt ? `, atualizado em ${card.prices.updatedAt.slice(0, 10)}` : ''}. LP, MP e graduadas são estimativas sobre o preço NM.</T>
+            ))}
+            <T size={12} muted style={{ marginTop: 6 }}>Fonte: TCGplayer pela Lorcast{card.prices.updatedAt ? `, atualizado em ${card.prices.updatedAt.slice(0, 10)}` : ''}. LP, MP e graduadas são estimativas sobre o preço NM.</T>
           </Box>
         </View>
       )}
@@ -191,7 +188,7 @@ export default function CardSheet() {
           {!data.settings.showBRL && <T size={12} muted style={{ marginTop: 8 }}>Ative as lojas do Brasil em Perfil › Preços.</T>}
         </Box>
       )}
-      <Text style={{ color: muted, fontSize: 11, textAlign: 'center' }}>Pokémon é marca da Nintendo, Creatures e Game Freak. App não oficial.</Text>
+      <Text style={{ color: muted, fontSize: 11, textAlign: 'center' }}>Disney Lorcana é marca da Disney e da Ravensburger. App não oficial.</Text>
     </ScrollView>
   );
 }

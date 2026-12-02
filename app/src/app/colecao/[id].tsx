@@ -77,7 +77,7 @@ function SetBinderConteudo() {
         {error && <T size={13} muted>{error}</T>}
         {loading ? <ActivityIndicator style={{ padding: 30 }} /> : <Binder cards={visible} editing={editing} onPocket={onPocket} />}
         <Text style={{ color: muted, fontSize: 12, textAlign: 'center' }}>
-          {set?.custom ? 'Estas cartas ainda não têm preço. Quando você escanear de novo, o app procura a carta no catálogo.' : 'Cartas e imagens: TCGdex.'}
+          {set?.custom ? 'Estas cartas ainda não têm preço. Quando você escanear de novo, o app procura a carta no catálogo.' : 'Cartas e imagens: Lorcast.'}
         </Text>
       </View>
     </ScrollView>
