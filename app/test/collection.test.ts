@@ -97,7 +97,7 @@ describe('coleção', () => {
     expect(Object.keys(weird.owned)).toEqual(['1-1']);
     expect(weird.owned['1-1']).toMatchObject({ quantity: 2, condition: 'NM', variant: 'normal' });
     expect(weird.knownCards.x).toBeUndefined();
-    expect(weird.layout).toEqual({ home: ['wish', 'value'], theme: 'ruby', grid: 3 });
+    expect(weird.layout).toEqual({ home: ['wish', 'value'], theme: 'amethyst', grid: 3 });
     expect(weird.settings.usdToBRL).toBe(5.8);
     expect(appData(null)).toEqual(emptyData());
   });

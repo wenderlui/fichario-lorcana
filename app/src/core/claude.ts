@@ -11,7 +11,8 @@ type SDK = typeof AnthropicType;
 let sdkPromise: Promise<SDK> | null = null;
 const loadSdk = (): Promise<SDK> => (sdkPromise ??= import('@anthropic-ai/sdk').then((m) => m.default));
 
-export const CLAUDE_MODEL = 'claude-opus-5-5';
+// Haiku: o mais barato, e ler nome e número de uma carta não precisa de mais que isso.
+export const CLAUDE_MODEL = 'claude-haiku-5-5';
 
 export type ClaudeErrorCode = 'no_key' | 'bad_key' | 'refused' | 'truncated' | 'invalid' | 'network' | 'rate_limited';
 export class ClaudeError extends Error {
@@ -168,12 +169,10 @@ export class ClaudeClient {
       Anthropic = A;
       const msg = await client.beta.messages.create({
         model: this.model,
-        max_tokens: 16000,
+        // Teto baixo para não gastar crédito à toa: a resposta é um JSON pequeno.
+        max_tokens: 4000,
         messages: [{ role: 'user', content }],
         output_config: { effort, format: { type: 'json_schema', schema: schema as any } },
-        // Se o modelo recusar por segurança, a API tenta de novo num modelo compatível.
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
       }, { timeout: this.timeoutMs ?? timeoutMs, maxRetries });
       return readJSON<T>(msg as any);
     } catch (e) {

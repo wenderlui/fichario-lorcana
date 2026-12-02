@@ -32,9 +32,9 @@ describe('Claude', () => {
     const req = f.calls[0];
     expect(req.url).toContain('/v1/messages');
     expect(req.headers['authorization']).toBe('Bearer sk-ant-teste');
-    expect(req.headers['anthropic-beta']).toContain('server-side-fallback-2026-07-01');
-    expect(req.body.model).toBe('claude-opus-5-5');
-    expect(req.body.fallbacks).toBe('default');
+    expect(req.body.model).toBe('claude-haiku-5-5');
+    expect(req.body.fallbacks).toBeUndefined();
+    expect(req.body.max_tokens).toBe(4000);
     expect(req.body.thinking).toBeUndefined();
     expect(req.body.output_config.effort).toBe('medium');
     expect(req.body.output_config.format.type).toBe('json_schema');

@@ -17,7 +17,7 @@ const compact = <T extends object>(o: T): T => Object.fromEntries(Object.entries
 export function layout(v: unknown): Layout {
   const l = isObj(v) ? v : {};
   const home = Array.isArray(l.home) ? [...new Set(l.home.filter((b: unknown) => HOME_BLOCKS.includes(b as HomeBlock)))] as HomeBlock[] : [...DEFAULT_HOME];
-  return { home, theme: oneOf(l.theme, INKS, 'ruby'), grid: l.grid === 4 ? 4 : 3 };
+  return { home, theme: oneOf(l.theme, INKS, 'amethyst'), grid: l.grid === 4 ? 4 : 3 };
 }
 
 export function smartFilter(v: unknown, setExists: (id: string) => boolean = () => true): SmartFilter {
@@ -117,7 +117,7 @@ export function appData(v: unknown): AppData {
       defaultLang: oneOf(s.defaultLang, LANGS, 'EN'),
     };
   }
-  if (isObj(v.profile)) d.profile = { trainerName: str(v.profile.trainerName, 30), favoriteType: oneOf(v.profile.favoriteType, INKS, 'ruby') };
+  if (isObj(v.profile)) d.profile = { trainerName: str(v.profile.trainerName, 30), favoriteType: oneOf(v.profile.favoriteType, INKS, 'amethyst') };
   d.layout = layout(v.layout);
   d.smart = Array.isArray(v.smart) ? v.smart.map((s) => smartAlbum(s)).filter((s): s is SmartAlbum => !!s).slice(0, 20) : [];
   d.goal = goal(v.goal, setKnown);

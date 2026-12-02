@@ -31,7 +31,7 @@ async function identifyCard(buffer, mimetype = 'image/jpeg') {
   const res = await client.beta.messages.create({
     model: MODEL,
     // O modelo pensa antes de responder e o pensamento conta aqui: com pouco espaço a resposta era cortada.
-    max_tokens: 4000,
+    max_tokens: 3000,
     ...FALLBACK,
     output_config: { effort: 'medium', format: { type: 'json_schema', schema: SCHEMA } },
     messages: [

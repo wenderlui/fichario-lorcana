@@ -73,7 +73,7 @@ const web = http.createServer((req, res) => {
   await page.waitForTimeout(500);
   const d = await guardado();
   ok(d.settings?.showBRL === true, 'preços em reais (ajuste de consulta) funciona sem conta');
-  ok(Object.keys(d.owned || {}).length === 0 && (d.wishlist || []).length === 0 && (d.layout?.theme ?? 'ruby') === 'ruby', 'nada do álbum foi salvo');
+  ok(Object.keys(d.owned || {}).length === 0 && (d.wishlist || []).length === 0 && (d.layout?.theme ?? 'amethyst') === 'amethyst', 'nada do álbum foi salvo');
 
   console.log('erros no console:', errors.length ? errors : 'nenhum');
   console.log('FALHAS:', fails);

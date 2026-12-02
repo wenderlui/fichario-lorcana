@@ -176,8 +176,8 @@ export function emptyData(): AppData {
   return {
     version: DATA_VERSION, followedSets: [], owned: {}, wishlist: [],
     settings: { showBRL: false, usdToBRL: 5.8, priceAlerts: true, defaultCondition: 'NM', defaultLang: 'EN' },
-    profile: { trainerName: '', favoriteType: 'ruby' },
-    layout: { home: [...DEFAULT_HOME], theme: 'ruby', grid: 3 },
+    profile: { trainerName: '', favoriteType: 'amethyst' },
+    layout: { home: [...DEFAULT_HOME], theme: 'amethyst', grid: 3 },
     smart: [], goal: null, favorite: null, customSets: [], recent: [], requests: [], history: [],
     knownCards: {}, knownSets: {},
   };

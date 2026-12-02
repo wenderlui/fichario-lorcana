@@ -123,7 +123,7 @@ export function apply(d0: AppData, actions: Action[], findCard: (id: string) => 
         ensure.push('favorite'); break;
       }
       case 'set_name': d.profile.trainerName = a.name; break;
-      case 'reset': d.layout = { home: [...DEFAULT_HOME], theme: 'ruby', grid: 3 }; break;
+      case 'reset': d.layout = { home: [...DEFAULT_HOME], theme: 'amethyst', grid: 3 }; break;
       case 'feature_request': d.requests = [...d.requests, a.text].slice(-20); break;
     }
   }

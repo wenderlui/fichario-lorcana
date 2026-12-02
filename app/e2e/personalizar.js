@@ -60,18 +60,18 @@ async function pedir(page, texto) {
   ok(await page.getByText('Anotar').count() > 0 || await page.getByText(/sugest/i).count() > 0, 'pedido que não existe vira sugestão anotada');
 
   // Pedido composto: aplica, desfaz
-  await pedir(page, 'tema roxo, fichário 4x4 e começa pela lista de desejos');
+  await pedir(page, 'tema verde, fichário 4x4 e começa pela lista de desejos');
   await page.getByText('O QUE VAI MUDAR', { exact: true }).waitFor();
   const itens = await page.locator('text=/Cor do app|Fichário|Tela de início/').count();
   ok(itens >= 2, `pedido composto mostra várias mudanças (${itens})`);
   await page.getByRole('button', { name: 'Aplicar' }).click();
   const salvo = await page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('fichario:data:') && !k.endsWith('convidado')) || '') || '{}'));
-  ok(salvo.layout?.theme === 'amethyst' && salvo.layout?.grid === 4, 'aplicou tema roxo (Ametista) e fichário 4×4');
+  ok(salvo.layout?.theme === 'emerald' && salvo.layout?.grid === 4, 'aplicou tema verde (Esmeralda) e fichário 4×4');
   await page.goto('http://localhost:8089/versoes');
   await page.getByText('Restaurar', { exact: true }).first().click({ timeout: 10000 });
   await page.waitForTimeout(500);
   const voltou = await page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find((k) => k.startsWith('fichario:data:') && !k.endsWith('convidado')) || '') || '{}'));
-  ok(voltou.layout?.theme !== 'amethyst', 'versão anterior restaura o visual');
+  ok(voltou.layout?.theme !== 'emerald', 'versão anterior restaura o visual');
 
   // Claude que não responde: a tela não fica presa (o app usa a leitura local)
   let chamouClaude = 0;

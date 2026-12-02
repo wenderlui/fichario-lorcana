@@ -22,7 +22,7 @@ import { FIXED } from '../lib/theme';
 async function prepare(uri: string, width: number): Promise<string | null> {
   try {
     const ctx = ImageManipulator.manipulate(uri);
-    if (width > 1500) ctx.resize({ width: 1500 });
+    if (width > 1000) ctx.resize({ width: 1000 });
     const img = await ctx.renderAsync();
     const out = await img.saveAsync({ format: SaveFormat.JPEG, compress: 0.82, base64: true });
     return out.base64 ?? null;

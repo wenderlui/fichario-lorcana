@@ -88,7 +88,7 @@ const server = http.createServer((req, res) => {
   await page.goto('http://localhost:8089/');
   await page.getByText('Lista de desejos', { exact: true }).first().waitFor();
   const headerColor = await page.evaluate(() => {
-    const el = [...document.querySelectorAll('div')].find((d) => getComputedStyle(d).backgroundColor === 'rgb(22, 112, 184)');
+    const el = [...document.querySelectorAll('div')].find((d) => getComputedStyle(d).backgroundColor === 'rgb(13, 42, 82)');
     return !!el;
   });
   ok(headerColor, 'topo ficou azul (tinta Safira)');

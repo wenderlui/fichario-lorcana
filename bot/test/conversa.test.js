@@ -44,9 +44,8 @@ test('pergunta → ferramenta → resposta, com memória e limite por pessoa', a
   assert.match(r1.texto, /Elsa - Spirit of Winter 207/);
 
   const [p1, p2] = pedidos;
-  assert.strictEqual(p1.corpo.model, 'claude-opus-5-5');
-  assert.strictEqual(p1.corpo.fallbacks, 'default');
-  assert.match(p1.beta, /server-side-fallback-2026-07-01/);
+  assert.strictEqual(p1.corpo.model, 'claude-haiku-5-5');
+  assert.strictEqual(p1.corpo.fallbacks, undefined);
   assert.deepStrictEqual(p1.corpo.tools.map((t) => t.name), ['buscar_carta', 'quem_tem', 'cartas_de', 'galera']);
   assert.match(p1.corpo.messages[0].content, /^Ana: quanto vale/);
   const resultado = p2.corpo.messages.at(-1).content[0];
