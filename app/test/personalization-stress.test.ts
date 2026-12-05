@@ -6,7 +6,7 @@ import { appData } from '../src/core/normalize';
 import * as P from '../src/core/personalization';
 import { allCards, sample } from './helpers';
 
-const sets = new Set(['sv03.5', 'base1', 'sv08.5']);
+const sets = new Set(['1', '11', '14']);
 const cardOk = (id: string) => allCards.some((c) => c.id === id);
 const setOk = (id: string) => sets.has(id);
 const find = (id: string) => allCards.find((c) => c.id === id) ?? null;
@@ -59,7 +59,7 @@ describe('personalização aguenta qualquer pedido', () => {
 
   it('ações vindas da IA com lixo, ids inventados ou formato errado são descartadas', () => {
     const lixo = [null, 42, 'reset', [], {}, { op: 'set_theme' }, { op: 'set_theme', type: 'roxo' }, { op: 'set_grid', cols: '4' },
-      { op: 'set_favorite', card: '../../etc' }, { op: 'create_smart_album', name: '', filter: {} }, { op: 'set_goal', set: 'sv03.5' },
+      { op: 'set_favorite', card: '../../etc' }, { op: 'create_smart_album', name: '', filter: {} }, { op: 'set_goal', set: '1' },
       { op: 'delete_smart_album', name: 'nao existe' }, { op: 'set_name', name: 'A'.repeat(500) }, { op: '__proto__' }];
     const v = P.validate(lixo, sample(), cardOk, setOk);
     for (const a of v) expect(['set_goal', 'set_name', 'create_smart_album', 'set_grid']).toContain(a.op);

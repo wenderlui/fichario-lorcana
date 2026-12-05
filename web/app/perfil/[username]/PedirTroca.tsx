@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { createClient } from '@/lib/supabase/client';
-import { formatUsd } from '@/lib/tcgdex';
+import { formatUsd } from '@/lib/lorcast';
 import type { TradeCard } from '@/lib/types';
 
 export default function PedirTroca({ wanted, toUser }: { wanted: TradeCard; toUser: string }) {

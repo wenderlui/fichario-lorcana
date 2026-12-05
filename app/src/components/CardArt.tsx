@@ -1,19 +1,19 @@
-// A carta: imagem oficial da TCGdex quando existe; senão, uma carta desenhada com a
-// moldura amarela de TCG e o emblema do tipo (enquanto carrega ou para cartas fora do catálogo).
+// A carta: imagem da Lorcast quando existe; senão, uma carta desenhada com a
+// moldura dourada e o emblema da tinta (enquanto carrega ou para cartas fora do catálogo).
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Image } from 'expo-image';
 import React, { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { Card, RARITY_NAME, RARITY_SYMBOL } from '../core/models';
-import { cardImage } from '../core/tcgdex';
-import { FIXED, TYPE_COLOR, TYPE_ICON, usePalette } from '../lib/theme';
+import { cardImage } from '../core/lorcast';
+import { FIXED, INK_COLOR, INK_ICON, usePalette } from '../lib/theme';
 
 const RATIO = 88 / 63;
 
 export function DrawnCard({ card, width }: { card: Card; width: number }) {
-  const full = card.rarity === 'IR' || card.rarity === 'SIR';
-  const gold = card.rarity === 'HR';
-  const tc = TYPE_COLOR[card.type];
+  const full = card.rarity === 'EN' || card.rarity === 'I' || card.rarity === 'E';
+  const gold = card.rarity === 'L';
+  const tc = INK_COLOR[card.type];
   const frame = gold ? '#D9AE3E' : full ? '#CBD0DA' : FIXED.frameA;
   const ink = full ? '#fff' : '#1B1C22';
   return (
@@ -22,12 +22,12 @@ export function DrawnCard({ card, width }: { card: Card; width: number }) {
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text numberOfLines={1} style={{ flex: 1, color: ink, fontWeight: '900', fontSize: width * 0.1 }}>{card.name}</Text>
           <View style={{ width: width * 0.11, height: width * 0.11, borderRadius: width, backgroundColor: tc, alignItems: 'center', justifyContent: 'center' }}>
-            <Ionicons name={TYPE_ICON[card.type] as any} size={width * 0.07} color="#fff" />
+            <Ionicons name={INK_ICON[card.type] as any} size={width * 0.07} color="#fff" />
           </View>
         </View>
         <View style={{ height: width * 0.6, borderRadius: width * 0.02, borderWidth: full ? 0 : width * 0.016, borderColor: '#D9C389',
           backgroundColor: full ? 'rgba(255,255,255,0.18)' : tc + 'AA', alignItems: 'center', justifyContent: 'center' }}>
-          <Ionicons name={TYPE_ICON[card.type] as any} size={width * 0.3} color="rgba(255,255,255,0.92)" />
+          <Ionicons name={INK_ICON[card.type] as any} size={width * 0.3} color="rgba(255,255,255,0.92)" />
         </View>
         <View style={{ flex: 1 }} />
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>

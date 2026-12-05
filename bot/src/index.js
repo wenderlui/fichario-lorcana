@@ -194,7 +194,7 @@ async function onConversation(sock, msg, m, text, isGroup) {
   }
 
   const question = cleanQuestion(sock, text);
-  if (!question) return reply({ text: 'Oi! Me pergunte de cartas, preços ou trocas. Ex.: "quanto vale um charizard ex 199?" ou "alguém tem pikachu?" Ou mande *!ajuda*.' });
+  if (!question) return reply({ text: 'Oi! Me pergunte de cartas, preços ou trocas. Ex.: "quanto vale a elsa 207?" ou "alguém tem stitch?" Ou mande *!ajuda*.' });
   const pessoa = msg.key.participant || jid;
   const answer = await conversar({ chat: jid, pessoa, nome: msg.pushName || '', texto: question });
   if (answer.comando) return handleCommand(answer.comando, reply);

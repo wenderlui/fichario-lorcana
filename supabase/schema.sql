@@ -49,7 +49,7 @@ create trigger on_auth_user_created
 create table if not exists public.trade_cards (
   id bigint generated always as identity primary key,
   owner_id uuid not null references public.profiles (id) on delete cascade,
-  card_id text not null,          -- id da carta na TCGdex (ex: swsh3-136)
+  card_id text not null,          -- id da carta: código da coleção na Lorcast + número (ex: 1-207)
   name text not null,
   number text,
   set_name text,

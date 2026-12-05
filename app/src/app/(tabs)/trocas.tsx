@@ -129,7 +129,7 @@ export default function Trades() {
           <>
             <Row style={{ backgroundColor: sunk, borderRadius: 16, paddingHorizontal: 12 }}>
               <Ionicons name="search" size={18} color={muted} />
-              <TextInput value={q} onChangeText={setQ} onSubmitEditing={search} returnKeyType="search" placeholder="Quem tem? Ex: Charizard" placeholderTextColor={muted}
+              <TextInput value={q} onChangeText={setQ} onSubmitEditing={search} returnKeyType="search" placeholder="Quem tem? Ex: Stitch" placeholderTextColor={muted}
                 accessibilityLabel="Quem tem esta carta" style={{ flex: 1, minWidth: 0, fontSize: 15, color: text, paddingVertical: 12 }} />
               {q ? <Pressable accessibilityLabel="Limpar" onPress={() => { setQ(''); setFound(null); }}><Ionicons name="close-circle" size={18} color={muted} /></Pressable> : null}
               <Pressable accessibilityRole="button" accessibilityLabel="Procurar" onPress={search} style={{ paddingLeft: 8 }}><Ionicons name="arrow-forward-circle" size={30} color={q.trim().length >= 2 ? top : muted} /></Pressable>

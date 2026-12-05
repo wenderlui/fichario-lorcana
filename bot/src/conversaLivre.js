@@ -17,7 +17,7 @@ function limparNome(s) {
 
 /**
  * Pergunta em português → comando do bot, ou null se não entendeu.
- * Ex.: "quanto vale um charizard ex 199?" → "!carta charizard ex 199"
+ * Ex.: "quanto vale a elsa 207?" → "!carta elsa 207"
  */
 function entender(texto) {
   const t = semAcento(String(texto).toLowerCase()).replace(/\s+/g, ' ').trim();
@@ -54,8 +54,8 @@ function entender(texto) {
 
 const NAO_ENTENDI =
   'Não entendi 😅 Tente assim:\n' +
-  '• _quanto vale um charizard ex 199?_\n' +
-  '• _alguém tem pikachu pra trocar?_\n' +
+  '• _quanto vale a elsa 207?_\n' +
+  '• _alguém tem stitch pra trocar?_\n' +
   '• _cartas da ana_\n' +
   '• _quem está cadastrado?_\n' +
   'Ou mande *!ajuda* para ver os comandos.';

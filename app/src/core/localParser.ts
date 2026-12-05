@@ -1,32 +1,33 @@
 // Entende pedidos simples de personalização sem IA. Usado quando o usuário não tem chave do
 // Claude ou a chamada falha, para a personalização nunca parar de funcionar.
-import { AppData, Card, EnergyType, HomeBlock, TYPE_NAME } from './models';
+import { AppData, Card, Ink, HomeBlock, INK_NAME } from './models';
 import { RawAction } from './personalization';
 import { cardById, setById } from './collection';
 import { valueOf } from './pricing';
 import { fold } from './text';
 
-/** Apelidos que o pessoal usa para coleções conhecidas (ids da TCGdex). */
+/** Apelidos que o pessoal usa para as coleções de Lorcana (o id é o código da coleção na Lorcast). */
 export const SET_ALIASES: [RegExp, string][] = [
-  [/\b151\b/, 'sv03.5'], [/colecao basica|base set|\bbasica\b/, 'base1'], [/prismat/, 'sv08.5'],
-  [/surging|fagulhas/, 'sv08'], [/evolving skies|ceus em evolucao/, 'swsh7'], [/obsidian|obsidiana/, 'sv03'],
-  [/paldean fates|destinos de paldea/, 'sv04.5'], [/paldea evolved|evolucoes em paldea/, 'sv02'],
+  [/first chapter|primeiro capitulo|colecao 1\b/, '1'], [/floodborn|ascensao dos/, '2'], [/inklands|terras de tinta/, '3'],
+  [/ursula/, '4'], [/shimmering|ceus cintilantes|ceus brilhantes/, '5'], [/azurite|mar azurita/, '6'],
+  [/archazia/, '7'], [/jafar/, '8'], [/fabled/, '9'], [/whispers|sussurros/, '10'],
+  [/winterspell|feitico de inverno/, '11'], [/wilds unknown|terras desconhecidas/, '12'], [/attack of the vine|ataque da trepadeira/, '13'],
+  [/hyperia/, '14'],
 ];
 export const setFromAlias = (t: string) => SET_ALIASES.find(([re]) => re.test(t))?.[1] ?? null;
 
-const TYPE_WORDS: [EnergyType, RegExp][] = [
-  ['water', /\b(agua|azul)\b/], ['fire', /\b(fogo|vermelh[oa])\b/], ['grass', /\b(planta|grama|verde)\b/],
-  ['lightning', /\b(eletric[oa]|amarel[oa]|raio)\b/], ['psychic', /\b(psiquic[oa]|rox[oa]|lilas)\b/],
-  ['dark', /\b(sombri[oa]|escur[oa]|noturn[oa]|pret[oa])\b/], ['fighting', /\b(lutador|marrom|luta)\b/],
-  ['metal', /\b(metal|prata|metalic[oa])\b/], ['dragon', /\bdragao\b/], ['fairy', /\b(fada|rosa)\b/],
-  ['colorless', /\b(incolor|cinza|neutr[oa])\b/],
+const TYPE_WORDS: [Ink, RegExp][] = [
+  ['amber', /\b(ambar|amarel[oa]|laranja|dourad[oa])\b/], ['amethyst', /\b(ametista|rox[oa]|lilas|violeta)\b/],
+  ['emerald', /\b(esmeralda|verde)\b/], ['ruby', /\b(rubi|vermelh[oa])\b/], ['sapphire', /\b(safira|azul)\b/],
+  ['steel', /\b(aco|cinza|metal|prata|metalic[oa])\b/],
 ];
 const BLOCK_WORDS: [HomeBlock, RegExp][] = [
   ['value', /\bvalor\b/], ['alerts', /\balertas?\b/], ['collections', /\bcolec(ao|oes)\b/], ['wish', /\b(desejos?|wishlist)\b/],
   ['recent', /\b(recentes?|ultimas)\b/], ['goal', /\bmetas?\b/], ['favorite', /\b(destaque|favorit[ao])\b/],
 ];
 
-const baseName = (n: string) => n.replace(/ (ex|EX|GX|V|VMAX|VSTAR)$/, '');
+/** "Elsa - Spirit of Winter" → "Elsa" (o nome sem a versão). */
+const baseName = (n: string) => n.split(' - ')[0].trim();
 
 export type ParseResult = { reply: string; actions: RawAction[] };
 
@@ -42,9 +43,11 @@ export function localParse(text: string, d: AppData, cards: Card[]): ParseResult
     const nameHit = names.find((n) => t.includes(fold(n)));
     if (nameHit) f.name = nameHit; else if (typeFound) f.type = typeFound;
     const rar: string[] = [];
-    if (has(/\bholo/)) rar.push('H');
-    if (has(/ilustra/)) rar.push('IR', 'SIR'); else if (has(/\bsir\b|especial/)) rar.push('SIR');
-    if (has(/dourad|\bgold\b|hiper/)) rar.push('HR');
+    if (has(/encantad|enchanted/)) rar.push('EN');
+    if (has(/iconic|\bicone/)) rar.push('I');
+    if (has(/\bepic/)) rar.push('E');
+    if (has(/lendari|legendary/)) rar.push('L');
+    if (has(/super rara|super rare/)) rar.push('SR');
     if (has(/\bpromo/)) rar.push('P');
     if (rar.length) f.rarity = rar;
     const rate = d.settings.usdToBRL;
@@ -57,9 +60,9 @@ export function localParse(text: string, d: AppData, cards: Card[]): ParseResult
     if (has(/japon/)) f.lang = 'JP';
     if (has(/\bfalta/)) f.owned = 'miss'; else if (!nameHit && has(/\b(tenho|minhas|meus)\b/)) f.owned = 'have';
     if (Object.keys(f).length) {
-      const RN: Record<string, string> = { H: 'Holos', IR: 'Ilustrações', SIR: 'Ilustrações especiais', HR: 'Douradas', P: 'Promos' };
-      let name = nameHit ? `Meus ${nameHit}s`
-        : f.type ? `Tipo ${TYPE_NAME[f.type as EnergyType]}`
+      const RN: Record<string, string> = { EN: 'Encantadas', I: 'Icônicas', E: 'Épicas', L: 'Lendárias', SR: 'Super raras', P: 'Promos' };
+      let name = nameHit ? `Minhas cartas de ${nameHit}`
+        : f.type ? `Tinta ${INK_NAME[f.type as Ink]}`
         : f.minPrice != null ? (minBRL ? `Acima de R$ ${mMin![3]}` : `Acima de US$ ${f.minPrice}`)
         : f.rarity ? RN[f.rarity[0]] ?? 'Meu álbum'
         : f.lang === 'JP' ? 'Japonesas' : f.owned === 'miss' ? 'O que falta' : 'Meu álbum';

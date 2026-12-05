@@ -17,15 +17,15 @@ test('responder uma mensagem do bot também chama o bot', () => {
 });
 
 test('palavra "bot" ou "fichário" no começo chama; conversa da galera não', () => {
-  assert.ok(calledBot(sock, texto('Bot, alguém tem pikachu?'), 'Bot, alguém tem pikachu?'));
-  assert.ok(calledBot(sock, texto('fichário quanto vale o charizard'), 'fichário quanto vale o charizard'));
+  assert.ok(calledBot(sock, texto('Bot, alguém tem stitch?'), 'Bot, alguém tem stitch?'));
+  assert.ok(calledBot(sock, texto('fichário quanto vale o elsa'), 'fichário quanto vale o elsa'));
   assert.ok(!calledBot(sock, texto('vou botar a carta na pasta'), 'vou botar a carta na pasta'));
   assert.ok(!calledBot(sock, texto('alguém vai no torneio?'), 'alguém vai no torneio?'));
   assert.ok(!calledBot(sock, texto('marquei a Ana', { mentionedJid: ['5511999990000@s.whatsapp.net'] }), 'marquei a Ana'));
 });
 
 test('limpa a pergunta', () => {
-  assert.strictEqual(cleanQuestion(sock, '@19785550100 quanto vale um charizard?'), 'quanto vale um charizard?');
-  assert.strictEqual(cleanQuestion(sock, 'Bot, alguém tem pikachu?'), 'alguém tem pikachu?');
+  assert.strictEqual(cleanQuestion(sock, '@19785550100 quanto vale um elsa?'), 'quanto vale um elsa?');
+  assert.strictEqual(cleanQuestion(sock, 'Bot, alguém tem stitch?'), 'alguém tem stitch?');
   assert.strictEqual(cleanQuestion(sock, '@19785550100'), '');
 });

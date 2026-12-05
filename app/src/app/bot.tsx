@@ -13,16 +13,16 @@ import { useStore } from '../lib/store';
 const GROUP_URL = process.env.EXPO_PUBLIC_WHATSAPP_GROUP_URL || '';
 
 const BOT_COMMANDS: { cmd: string; what: string }[] = [
-  { cmd: '!carta charizard ex 199', what: 'Preço e raridade da carta' },
+  { cmd: '!carta elsa 207', what: 'Preço e raridade da carta' },
   { cmd: '!carta (na legenda de uma foto)', what: 'Identifica a carta pela foto' },
-  { cmd: '!quemtem pikachu', what: 'Quem da galera tem para trocar' },
+  { cmd: '!quemtem stitch', what: 'Quem da galera tem para trocar' },
   { cmd: '!troca usuario', what: 'As cartas de troca de alguém' },
   { cmd: '!galera', what: 'Quem está cadastrado' },
   { cmd: '!site', what: 'Link do site de trocas' },
   { cmd: '!personalizar', what: 'Explica como personalizar o seu app (é no app, cada um no seu)' },
   { cmd: '!status', what: 'Mostra se o bot, a base de cartas e o banco estão funcionando' },
   { cmd: '!ajuda', what: 'Lista de comandos' },
-  { cmd: 'bot, alguém tem pikachu pra trocar?', what: 'Ou só converse: comece com "bot" ou marque o bot com @' },
+  { cmd: 'bot, alguém tem stitch pra trocar?', what: 'Ou só converse: comece com "bot" ou marque o bot com @' },
 ];
 
 export default function Bot() {

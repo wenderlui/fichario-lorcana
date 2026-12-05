@@ -1,7 +1,7 @@
 // Confere dados salvos (aparelho, nuvem ou IA) antes de usar. Campos faltando ou inválidos
 // viram o padrão, para versões novas abrirem dados antigos e nada estranho entrar no app.
 import {
-  AppData, Card, CardSet, CONDITIONS, CustomSet, DEFAULT_HOME, emptyData, ENERGY_TYPES, Goal, GRADES, HOME_BLOCKS,
+  AppData, Card, CardSet, CONDITIONS, CustomSet, DEFAULT_HOME, emptyData, INKS, Goal, GRADES, HOME_BLOCKS,
   HomeBlock, LANGS, Layout, LayoutVersion, OwnedCard, RARITIES, SmartAlbum, SmartFilter, Variant,
 } from './models';
 import { sanitizeCode } from './text';
@@ -9,21 +9,22 @@ import { sanitizeCode } from './text';
 const isObj = (v: unknown): v is Record<string, any> => !!v && typeof v === 'object' && !Array.isArray(v);
 const str = (v: unknown, max: number) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const oneOf = <T extends string>(v: unknown, list: readonly T[], def: T): T => (list.includes(v as T) ? (v as T) : def);
-const VARIANTS: Variant[] = ['normal', 'holo', 'reverse', 'first'];
+/** Variantes de Lorcana; nomes antigos de Pokémon (holo, reverse, 1ª edição) viram foil. */
+const variantOf = (v: unknown): Variant => (v === 'normal' ? 'normal' : v === 'foil' || v === 'holo' || v === 'reverse' || v === 'first' ? 'foil' : 'normal');
 /** Tira campos vazios (null/undefined) para os dados salvos voltarem iguais. */
 const compact = <T extends object>(o: T): T => Object.fromEntries(Object.entries(o).filter(([, v]) => v != null)) as T;
 
 export function layout(v: unknown): Layout {
   const l = isObj(v) ? v : {};
   const home = Array.isArray(l.home) ? [...new Set(l.home.filter((b: unknown) => HOME_BLOCKS.includes(b as HomeBlock)))] as HomeBlock[] : [...DEFAULT_HOME];
-  return { home, theme: oneOf(l.theme, ENERGY_TYPES, 'fire'), grid: l.grid === 4 ? 4 : 3 };
+  return { home, theme: oneOf(l.theme, INKS, 'amethyst'), grid: l.grid === 4 ? 4 : 3 };
 }
 
 export function smartFilter(v: unknown, setExists: (id: string) => boolean = () => true): SmartFilter {
   const f = isObj(v) ? v : {};
   const out: SmartFilter = {};
   const name = str(f.name, 30); if (name) out.name = name;
-  if (ENERGY_TYPES.includes(f.type)) out.type = f.type;
+  if (INKS.includes(f.type)) out.type = f.type;
   if (Array.isArray(f.rarity)) { const r = [...new Set(f.rarity.filter((x: unknown) => RARITIES.includes(x as any)))]; if (r.length) out.rarity = r as any; }
   if (typeof f.minPrice === 'number' && f.minPrice >= 0 && isFinite(f.minPrice)) out.minPrice = f.minPrice;
   if (typeof f.maxPrice === 'number' && f.maxPrice > 0 && isFinite(f.maxPrice)) out.maxPrice = f.maxPrice;
@@ -51,9 +52,9 @@ function owned(v: unknown): OwnedCard | null {
   return {
     quantity: Math.min(999, q),
     condition: oneOf(v.condition, CONDITIONS, 'NM'),
-    variant: oneOf(v.variant, VARIANTS, 'normal'),
+    variant: variantOf(v.variant),
     grade: oneOf(v.grade, GRADES, 'none'),
-    lang: oneOf(v.lang, LANGS, 'PT'),
+    lang: oneOf(v.lang, LANGS, 'EN'),
     ...(typeof v.addedAt === 'string' ? { addedAt: v.addedAt } : {}),
   };
 }
@@ -61,12 +62,14 @@ function owned(v: unknown): OwnedCard | null {
 function card(v: unknown): Card | null {
   if (!isObj(v) || typeof v.id !== 'string' || typeof v.setId !== 'string') return null;
   const usd: Record<string, number> = {};
-  if (isObj(v.prices) && isObj(v.prices.usd)) for (const k of VARIANTS) { const n = v.prices.usd[k]; if (typeof n === 'number' && n > 0) usd[k] = n; }
+  if (isObj(v.prices) && isObj(v.prices.usd)) for (const k of ['normal', 'foil'] as Variant[]) { const n = v.prices.usd[k]; if (typeof n === 'number' && n > 0) usd[k] = n; }
   return {
-    id: v.id.slice(0, 60), setId: v.setId.slice(0, 40), number: str(v.number, 16), name: str(v.name, 40) || 'Carta',
-    type: oneOf(v.type, ENERGY_TYPES, 'colorless'), rarity: oneOf(v.rarity, RARITIES, 'R'),
+    id: v.id.slice(0, 60), setId: v.setId.slice(0, 40), number: str(v.number, 16), name: str(v.name, 80) || 'Carta',
+    type: oneOf(v.type, INKS, 'steel'),
+    ...(Array.isArray(v.inks) && v.inks.length > 1 && v.inks.every((i: unknown) => INKS.includes(i as any)) ? { inks: v.inks.slice(0, 2) } : {}),
+    rarity: oneOf(v.rarity, RARITIES, 'R'),
     image: typeof v.image === 'string' && v.image.startsWith('https://') ? v.image : null,
-    prices: isObj(v.prices) ? compact({ usd, eur: typeof v.prices.eur === 'number' ? v.prices.eur : null, updatedAt: typeof v.prices.updatedAt === 'string' ? v.prices.updatedAt : null }) : null,
+    prices: isObj(v.prices) ? compact({ usd, updatedAt: typeof v.prices.updatedAt === 'string' ? v.prices.updatedAt : null, tcgplayerId: Number.isFinite(v.prices.tcgplayerId) ? v.prices.tcgplayerId : null }) : null,
     verified: v.verified !== false,
     ...(v.partial ? { partial: true } : {}),
   };
@@ -111,10 +114,10 @@ export function appData(v: unknown): AppData {
       usdToBRL: typeof s.usdToBRL === 'number' && s.usdToBRL > 0 && s.usdToBRL < 100 ? s.usdToBRL : 5.8,
       priceAlerts: s.priceAlerts !== false,
       defaultCondition: oneOf(s.defaultCondition, CONDITIONS, 'NM'),
-      defaultLang: oneOf(s.defaultLang, LANGS, 'PT'),
+      defaultLang: oneOf(s.defaultLang, LANGS, 'EN'),
     };
   }
-  if (isObj(v.profile)) d.profile = { trainerName: str(v.profile.trainerName, 30), favoriteType: oneOf(v.profile.favoriteType, ENERGY_TYPES, 'fire') };
+  if (isObj(v.profile)) d.profile = { trainerName: str(v.profile.trainerName, 30), favoriteType: oneOf(v.profile.favoriteType, INKS, 'amethyst') };
   d.layout = layout(v.layout);
   d.smart = Array.isArray(v.smart) ? v.smart.map((s) => smartAlbum(s)).filter((s): s is SmartAlbum => !!s).slice(0, 20) : [];
   d.goal = goal(v.goal, setKnown);

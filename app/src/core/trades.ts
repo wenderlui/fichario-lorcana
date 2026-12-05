@@ -58,7 +58,7 @@ export function whatsappLink(r: TradeRequest, me: string): string | null {
   if (r.status !== 'aceita') return null;
   const other = r.from_user === me ? r.to : r.from;
   if (!other?.whatsapp) return null;
-  const text = `Oi ${other.display_name}! Sobre a troca da ${r.wanted?.name ?? 'carta'}${r.offered ? ` pela ${r.offered.name}` : ''} no Fichário TCG.`;
+  const text = `Oi ${other.display_name}! Sobre a troca da ${r.wanted?.name ?? 'carta'}${r.offered ? ` pela ${r.offered.name}` : ''} no Fichário Lorcana.`;
   return `https://wa.me/${other.whatsapp}?text=${encodeURIComponent(text)}`;
 }
 
@@ -69,7 +69,7 @@ export function balance(r: Pick<TradeRequest, 'wanted' | 'offered'>): number | n
   return Number(o ?? 0) - Number(w);
 }
 
-/** Cartas da galera que estão na minha lista de desejos (mesmo id da TCGdex). Uma por carta: a mais barata. */
+/** Cartas da galera que estão na minha lista de desejos (mesmo id da Lorcast). Uma por carta: a mais barata. */
 export function wishMatches(wishIds: string[], cards: TradeCard[], me?: string | null): TradeCard[] {
   const want = new Set(wishIds);
   const best = new Map<string, TradeCard>();

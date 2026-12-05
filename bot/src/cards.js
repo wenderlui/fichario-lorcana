@@ -1,20 +1,21 @@
-// Consulta de cartas na TCGdex (gratuita, sem chave): https://tcgdex.dev
+// Consulta de cartas de Disney Lorcana na Lorcast (gratuita, sem chave): https://lorcast.com
+// A mesma lógica do app (app/src/core/lorcast.ts) e do site (web/lib/lorcast.ts).
 const { ServicoFora } = require('./seguranca');
-const BASE = 'https://api.tcgdex.net/v2/en';
+const BASE = 'https://api.lorcast.com/v0';
 
-const VARIANT_LABEL = {
-  normal: 'Normal',
-  holo: 'Holo',
-  holofoil: 'Holo',
-  reverse: 'Reverse',
-  'reverse-holofoil': 'Reverse',
-  '1st-edition': '1ª Ed.',
-  '1st-edition-holofoil': '1ª Ed. Holo',
+const INK_NAME = { amber: 'Âmbar', amethyst: 'Ametista', emerald: 'Esmeralda', ruby: 'Rubi', sapphire: 'Safira', steel: 'Aço' };
+const RARITY_NAME = {
+  common: 'Comum', uncommon: 'Incomum', rare: 'Rara', super_rare: 'Super Rara', legendary: 'Lendária',
+  epic: 'Épica', enchanted: 'Encantada', iconic: 'Icônica', promo: 'Promo',
 };
 
 const stripZeros = (s) => String(s).replace(/^0+(?=\d)/, '').toLowerCase();
+const num = (v) => {
+  const n = typeof v === 'string' ? Number(v) : v;
+  return typeof n === 'number' && Number.isFinite(n) && n > 0 ? n : null;
+};
 
-/** "charizard ex 074/198" → { name: "charizard ex", number: "074", total: "198" } */
+/** "elsa 207/204" → { name: "elsa", number: "207", total: "204" } */
 function parseQuery(q) {
   const tokens = q.trim().split(/\s+/);
   const last = tokens[tokens.length - 1] || '';
@@ -24,10 +25,10 @@ function parseQuery(q) {
 }
 
 /**
- * Busca JSON na TCGdex. 404 = não existe (null). Rede fora, demora ou erro 5xx: tenta mais uma vez
- * e, se falhar de novo, lança ServicoFora (o bot avisa "a TCGdex não respondeu", não "não achei").
+ * Busca JSON na Lorcast. 404 = não existe (null). Rede fora, demora ou erro 5xx: tenta mais uma vez
+ * e, se falhar de novo, lança ServicoFora (o bot avisa "a Lorcast não respondeu", não "não achei").
  */
-// Cache curto: a mesma carta pedida várias vezes responde na hora e alivia a TCGdex.
+// Cache curto: a mesma carta pedida várias vezes responde na hora e alivia a Lorcast.
 const CACHE_MS = 10 * 60 * 1000;
 const CACHE_MAX = 500;
 const cache = new Map(); // url -> { em, valor }
@@ -55,69 +56,92 @@ async function getJsonSemCache(url, tentativas) {
     }
     if (i < tentativas - 1) await new Promise((r) => setTimeout(r, 800));
   }
-  throw new ServicoFora('TCGdex', ultimo);
+  throw new ServicoFora('Lorcast', ultimo);
 }
 
-async function getCard(id) {
-  const raw = await getJson(`${BASE}/cards/${encodeURIComponent(id)}`);
-  if (!raw) return null;
-
-  const tp = (raw.pricing && raw.pricing.tcgplayer) || {};
-  const prices = Object.entries(tp)
-    .filter(([, v]) => v && typeof v === 'object')
-    .map(([k, v]) => ({
-      variant: VARIANT_LABEL[k] || k,
-      market: v.marketPrice ?? v.midPrice ?? null,
-      low: v.lowPrice ?? null,
-    }))
-    .filter((p) => p.market != null || p.low != null);
-  const markets = prices.map((p) => p.market).filter((n) => n != null);
-  const cm = raw.pricing && raw.pricing.cardmarket;
-
+/** Converte a carta da Lorcast no formato do bot. */
+function mapCard(raw) {
+  const normal = num(raw.prices && raw.prices.usd);
+  const foil = num(raw.prices && raw.prices.usd_foil);
+  const prices = [];
+  if (normal != null) prices.push({ variant: 'Normal', market: normal, low: null });
+  if (foil != null) prices.push({ variant: 'Foil', market: foil, low: null });
+  const inks = (Array.isArray(raw.inks) && raw.inks.length ? raw.inks : [raw.ink]).filter(Boolean);
+  const set = raw.set || {};
+  const img = raw.image_uris && raw.image_uris.digital;
   return {
-    id: raw.id,
-    name: raw.name,
-    number: raw.localId,
-    setName: (raw.set && raw.set.name) || '',
-    setTotal: (raw.set && raw.set.cardCount && raw.set.cardCount.official) || null,
-    rarity: raw.rarity || null,
-    image: raw.image ? `${raw.image}/high.png` : null,
+    id: `${set.code || ''}-${raw.collector_number || ''}`,
+    name: [raw.name, raw.version].filter(Boolean).join(' - '),
+    number: String(raw.collector_number || ''),
+    setName: set.name || '',
+    setCode: set.code || null,
+    setTotal: null, // a Lorcast não informa o total impresso
+    rarity: raw.rarity ? RARITY_NAME[String(raw.rarity).toLowerCase()] || raw.rarity : null,
+    ink: inks.length ? inks.map((i) => INK_NAME[String(i).toLowerCase()] || i).join(' e ') : null,
+    image: (img && (img.large || img.normal)) || null, // AVIF: o WhatsApp não mostra, veja imagemJpeg()
+    releasedAt: raw.released_at || '',
     prices,
-    priceUsd: markets.length ? Math.max(...markets) : null,
-    priceEur: cm ? cm.trend ?? cm.avg ?? null : null,
+    // Encantadas e Icônicas só têm foil; nas outras, o preço de referência é o da normal.
+    priceUsd: normal != null ? normal : foil,
   };
 }
 
-/** Busca por nome (+ número e total do set, se tiver). */
-async function searchCards(q, { limit = 6, total = null } = {}) {
+/** Uma carta pelo id "coleção-número" (ex.: "1-207"). */
+async function getCard(id) {
+  const i = String(id).lastIndexOf('-');
+  if (i <= 0) return null;
+  const raw = await getJson(`${BASE}/cards/${encodeURIComponent(id.slice(0, i))}/${encodeURIComponent(id.slice(i + 1))}`);
+  return raw ? mapCard(raw) : null;
+}
+
+/** Busca por nome (+ número e código da coleção, se tiver). Mais novas primeiro. */
+async function searchCards(q, { limit = 6, set = null } = {}) {
   const parsed = parseQuery(q);
-  const setTotal = total || parsed.total;
   if (parsed.name.length < 2) return [];
 
-  const list = await getJson(`${BASE}/cards?name=${encodeURIComponent(parsed.name)}`);
-  if (!Array.isArray(list) || !list.length) return [];
+  // Com o código da coleção e o número (lidos na foto), vai direto na carta.
+  if (set && parsed.number) {
+    const direto = await getCard(`${set}-${stripZeros(parsed.number)}`).catch(() => null);
+    if (direto) return [direto];
+  }
+
+  // A Lorcast procura as palavras no nome e na versão; filtros (set:1) e "-palavra" saem do texto.
+  const texto = parsed.name.replace(/[":]/g, ' ').split(/\s+/).filter((w) => w && !w.startsWith('-')).join(' ');
+  if (texto.length < 2) return [];
+  const r = await getJson(`${BASE}/cards/search?q=${encodeURIComponent(texto)}`);
+  const list = (r && Array.isArray(r.results) && r.results) || [];
+  if (!list.length) return [];
 
   let candidates = list;
   if (parsed.number) {
-    const exact = list.filter((c) => stripZeros(c.localId) === stripZeros(parsed.number));
+    const exact = list.filter((c) => stripZeros(c.collector_number) === stripZeros(parsed.number));
     if (exact.length) candidates = exact;
   }
-  // Prioriza nome exato e cartas mais recentes (que vêm no fim da lista)
+  // Prioriza o nome exato (sem a versão ou com ela) e as cartas mais recentes.
   const lower = parsed.name.toLowerCase();
-  candidates = [...candidates]
-    .reverse()
-    .sort((a, b) => (b.name.toLowerCase() === lower) - (a.name.toLowerCase() === lower))
-    .slice(0, parsed.number ? 12 : limit);
+  const exato = (c) => Number(String(c.name).toLowerCase() === lower || [c.name, c.version].filter(Boolean).join(' - ').toLowerCase() === lower);
+  return [...candidates]
+    .sort((a, b) => exato(b) - exato(a) || String(b.released_at || '').localeCompare(String(a.released_at || '')))
+    .slice(0, limit)
+    .map(mapCard);
+}
 
-  // Se o detalhe de uma carta falhar, segue com as outras; se todas falharem, a TCGdex está fora.
-  const detalhes = await Promise.allSettled(candidates.map((c) => getCard(c.id)));
-  if (detalhes.every((d) => d.status === 'rejected')) throw detalhes[0].reason;
-  let cards = detalhes.filter((d) => d.status === 'fulfilled' && d.value).map((d) => d.value);
-  if (setTotal) {
-    const sameSet = cards.filter((c) => String(c.setTotal) === String(Number(setTotal)));
-    if (sameSet.length) cards = sameSet;
+/**
+ * As imagens da Lorcast são AVIF, que o WhatsApp não mostra. Converte para JPEG com o `sharp`
+ * (dependência opcional). Sem o sharp, ou se a imagem não baixar, devolve null e o bot manda só o texto.
+ */
+async function imagemJpeg(url) {
+  let sharp;
+  try { sharp = require('sharp'); } catch { return null; }
+  try {
+    const res = await fetch(url, { signal: AbortSignal.timeout(12000) });
+    if (!res.ok) return null;
+    const avif = Buffer.from(await res.arrayBuffer());
+    return await sharp(avif).jpeg({ quality: 85 }).toBuffer();
+  } catch (err) {
+    console.error('Não deu para converter a imagem da carta:', err.message);
+    return null;
   }
-  return cards.slice(0, limit);
 }
 
 const usd = (n) => (n == null ? '—' : `$${n.toFixed(2)}`);
@@ -128,15 +152,15 @@ function cardCaption(c) {
     `*${c.name}*`,
     `${c.setName} · #${c.number}${c.setTotal ? `/${c.setTotal}` : ''}`,
   ];
+  if (c.ink) lines.push(`Tinta: ${c.ink}`);
   if (c.rarity) lines.push(`Raridade: ${c.rarity}`);
   if (c.prices.length) {
     lines.push('', '💵 *TCGplayer (mercado)*');
-    c.prices.forEach((p) => lines.push(`• ${p.variant}: ${usd(p.market)}${p.low != null ? ` (mín. ${usd(p.low)})` : ''}`));
+    c.prices.forEach((p) => lines.push(`• ${p.variant}: ${usd(p.market)}`));
   } else {
     lines.push('', '💵 Sem preço no TCGplayer');
   }
-  if (c.priceEur != null) lines.push(`💶 Cardmarket: €${c.priceEur.toFixed(2)}`);
   return lines.join('\n');
 }
 
-module.exports = { searchCards, getCard, parseQuery, cardCaption, usd, _limparCache: () => cache.clear() };
+module.exports = { searchCards, getCard, parseQuery, cardCaption, usd, mapCard, imagemJpeg, _limparCache: () => cache.clear() };

@@ -130,7 +130,7 @@ function Collections() {
             </Row>
           );
         })}
-        {!sets.length && !data.smart.length && <Hint text="Seu fichário está vazio. Adicione uma coleção ou escaneie uma carta com a Pokébola." />}
+        {!sets.length && !data.smart.length && <Hint text="Seu fichário está vazio. Adicione uma coleção ou escaneie uma carta com o tinteiro." />}
         <Pressable accessibilityRole="button" onPress={() => router.push('/adicionar-colecao')}
           style={{ padding: 14, borderRadius: 20, borderWidth: 2, borderStyle: 'dashed', borderColor: line, alignItems: 'center' }}>
           <Text style={{ color: muted, fontWeight: '800' }}>+ Adicionar coleção</Text>
@@ -203,8 +203,8 @@ function AlbumConteudo() {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: bg }} contentContainerStyle={{ paddingBottom: 40 }}>
       <DexHeader right={<SyncPill />}>
-        <HeaderTitle>Olá, {data.profile.trainerName || 'Treinador(a)'}</HeaderTitle>
-        <HeaderSub>Seu fichário de cartas Pokémon</HeaderSub>
+        <HeaderTitle>Olá, {data.profile.trainerName || 'Iluminador(a)'}</HeaderTitle>
+        <HeaderSub>Seu fichário de cartas Disney Lorcana</HeaderSub>
         <Pressable accessibilityRole="button" onPress={ask}
           style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff', paddingHorizontal: 13, paddingVertical: 8, borderRadius: 99, marginTop: 4 }}>
           <Ionicons name="sparkles" size={16} color={top} /><Text style={{ color: top, fontWeight: '800' }}>Personalizar com IA</Text>

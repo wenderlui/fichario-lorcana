@@ -1,0 +1,157 @@
+{
+ "results": [
+  {
+   "id": "crd_cbc18e77d7ec4d50bf19650a9a559686",
+   "name": "Elsa",
+   "version": "Spirit of Winter",
+   "layout": "normal",
+   "released_at": "2023-08-18",
+   "image_uris": {
+    "digital": {
+     "small": "https://cards.lorcast.io/card/digital/small/crd_cbc18e77d7ec4d50bf19650a9a559686.avif?1709690747",
+     "normal": "https://cards.lorcast.io/card/digital/normal/crd_cbc18e77d7ec4d50bf19650a9a559686.avif?1709690747",
+     "large": "https://cards.lorcast.io/card/digital/large/crd_cbc18e77d7ec4d50bf19650a9a559686.avif?1709690747"
+    }
+   },
+   "cost": 8,
+   "inkwell": true,
+   "ink": "Amethyst",
+   "inks": null,
+   "type": [
+    "Character"
+   ],
+   "rarity": "Enchanted",
+   "collector_number": "207",
+   "lang": "en",
+   "tcgplayer_id": 510153,
+   "set": {
+    "id": "set_7ecb0e0c71af496a9e0110e23824e0a5",
+    "code": "1",
+    "name": "The First Chapter"
+   },
+   "prices": {
+    "usd_foil": "934.63"
+   },
+   "purchase_uris": {
+    "tcgplayer": "https://www.tcgplayer.com/product/510153"
+   }
+  },
+  {
+   "id": "crd_a6f3c215973844fc8ae5cbc2a4ea388f",
+   "name": "Elsa",
+   "version": "Concerned Sister",
+   "layout": "normal",
+   "released_at": "2026-02-13",
+   "image_uris": {
+    "digital": {
+     "small": "https://cards.lorcast.io/card/digital/small/crd_a6f3c215973844fc8ae5cbc2a4ea388f.avif?1770259762",
+     "normal": "https://cards.lorcast.io/card/digital/normal/crd_a6f3c215973844fc8ae5cbc2a4ea388f.avif?1770259762",
+     "large": "https://cards.lorcast.io/card/digital/large/crd_a6f3c215973844fc8ae5cbc2a4ea388f.avif?1770259762"
+    }
+   },
+   "cost": 3,
+   "inkwell": true,
+   "ink": "Ruby",
+   "inks": [
+    "Ruby"
+   ],
+   "type": [
+    "Character"
+   ],
+   "rarity": "Uncommon",
+   "collector_number": "125",
+   "lang": "en",
+   "tcgplayer_id": 673302,
+   "set": {
+    "id": "set_c794231df3e14fce9f63c19c59241ee3",
+    "code": "11",
+    "name": "Winterspell"
+   },
+   "prices": {
+    "usd": 0.1,
+    "usd_foil": 0.3
+   },
+   "purchase_uris": {
+    "tcgplayer": "https://www.tcgplayer.com/product/673302"
+   }
+  },
+  {
+   "id": "crd_df577add2294407d8594959234177041",
+   "name": "Elsa",
+   "version": "Exploring the Unknown",
+   "layout": "normal",
+   "released_at": "2025-11-07",
+   "image_uris": {
+    "digital": {
+     "small": "https://cards.lorcast.io/card/digital/small/crd_df577add2294407d8594959234177041.avif?1761752140",
+     "normal": "https://cards.lorcast.io/card/digital/normal/crd_df577add2294407d8594959234177041.avif?1761752140",
+     "large": "https://cards.lorcast.io/card/digital/large/crd_df577add2294407d8594959234177041.avif?1761752140"
+    }
+   },
+   "cost": 3,
+   "inkwell": true,
+   "ink": "Amethyst",
+   "inks": [
+    "Amethyst"
+   ],
+   "type": [
+    "Character"
+   ],
+   "rarity": "Common",
+   "collector_number": "45",
+   "lang": "en",
+   "tcgplayer_id": 658466,
+   "set": {
+    "id": "set_8b7f731a52bf4478a0c41f09c7f74a2a",
+    "code": "10",
+    "name": "Whispers in the Well"
+   },
+   "prices": {
+    "usd": 0.14,
+    "usd_foil": 0.32
+   },
+   "purchase_uris": {
+    "tcgplayer": "https://www.tcgplayer.com/product/658466"
+   }
+  },
+  {
+   "id": "crd_a6a007b0f7ae4fa19480721bacd2b0b6",
+   "name": "Elsa",
+   "version": "Fierce Protector",
+   "layout": "normal",
+   "released_at": "2025-05-30",
+   "image_uris": {
+    "digital": {
+     "small": "https://cards.lorcast.io/card/digital/small/crd_a6a007b0f7ae4fa19480721bacd2b0b6.avif?1747508548",
+     "normal": "https://cards.lorcast.io/card/digital/normal/crd_a6a007b0f7ae4fa19480721bacd2b0b6.avif?1747508548",
+     "large": "https://cards.lorcast.io/card/digital/large/crd_a6a007b0f7ae4fa19480721bacd2b0b6.avif?1747508548"
+    }
+   },
+   "cost": 3,
+   "inkwell": true,
+   "ink": "Amethyst",
+   "inks": [
+    "Amethyst"
+   ],
+   "type": [
+    "Character"
+   ],
+   "rarity": "Rare",
+   "collector_number": "60",
+   "lang": "en",
+   "tcgplayer_id": 631391,
+   "set": {
+    "id": "set_e4fe64374c144642a035ee7b8451f990",
+    "code": "8",
+    "name": "Reign of Jafar"
+   },
+   "prices": {
+    "usd": 0.14,
+    "usd_foil": 1.23
+   },
+   "purchase_uris": {
+    "tcgplayer": "https://www.tcgplayer.com/product/631391"
+   }
+  }
+ ]
+}

@@ -2,7 +2,7 @@
 // A chave é do próprio usuário (Perfil) e fica só no aparelho. Usa o SDK oficial da Anthropic.
 import type AnthropicType from '@anthropic-ai/sdk';
 
-import { AppData, Card, CardSet, ENERGY_TYPES, HOME_BLOCKS, LANGS, RARITIES } from './models';
+import { AppData, Card, CardSet, INKS, HOME_BLOCKS, LANGS, RARITIES } from './models';
 import { headlineUSD } from './pricing';
 
 // O SDK é carregado só na primeira vez que alguém usa o Claude (escanear ou personalizar com a chave).
@@ -11,7 +11,8 @@ type SDK = typeof AnthropicType;
 let sdkPromise: Promise<SDK> | null = null;
 const loadSdk = (): Promise<SDK> => (sdkPromise ??= import('@anthropic-ai/sdk').then((m) => m.default));
 
-export const CLAUDE_MODEL = 'claude-opus-5-5';
+// Haiku: o mais barato, e ler nome e número de uma carta não precisa de mais que isso.
+export const CLAUDE_MODEL = 'claude-haiku-5-5';
 
 export type ClaudeErrorCode = 'no_key' | 'bad_key' | 'refused' | 'truncated' | 'invalid' | 'network' | 'rate_limited';
 export class ClaudeError extends Error {
@@ -20,7 +21,7 @@ export class ClaudeError extends Error {
 
 /** O que o Claude leu na foto. */
 export type Identification = {
-  is_card: boolean; name: string; number: string; set_total: string; set_name: string;
+  is_card: boolean; name: string; number: string; set_total: string; set_name: string; set_code: string;
   rarity: string; type: string; language: string; confidence: number;
 };
 
@@ -28,29 +29,31 @@ export type PersonalizeReply = { reply: string; actions: Record<string, any>[] }
 
 export const IDENTIFY_SCHEMA = {
   type: 'object', additionalProperties: false,
-  required: ['is_card', 'name', 'number', 'set_total', 'set_name', 'rarity', 'type', 'language', 'confidence'],
+  required: ['is_card', 'name', 'number', 'set_total', 'set_name', 'set_code', 'rarity', 'type', 'language', 'confidence'],
   properties: {
     is_card: { type: 'boolean' },
-    name: { type: 'string', description: 'Nome impresso na carta, em inglês quando houver. Ex.: Charizard ex' },
-    number: { type: 'string', description: 'Número antes da barra. Ex.: 006' },
+    name: { type: 'string', description: 'Nome e versão impressos na carta, em inglês, separados por " - ". Ex.: Elsa - Spirit of Winter' },
+    number: { type: 'string', description: 'Número antes da barra. Ex.: 207' },
     set_total: { type: 'string', description: 'Número depois da barra, ou vazio' },
     set_name: { type: 'string', description: 'Nome da coleção em inglês, se reconhecer; senão vazio' },
+    set_code: { type: 'string', description: 'Número ou sigla da coleção impresso embaixo, depois do idioma (em "207/204 · EN · 1" é 1); senão vazio' },
     rarity: { type: 'string', enum: [...RARITIES] },
-    type: { type: 'string', enum: [...ENERGY_TYPES] },
+    type: { type: 'string', enum: [...INKS] },
     language: { type: 'string', enum: [...LANGS] },
     confidence: { type: 'number', description: 'De 0 a 1' },
   },
 } as const;
 
-export const IDENTIFY_PROMPT = `A imagem é uma foto tirada pelo usuário de um app de coleção de cartas Pokémon TCG. Identifique a carta.
-Leia o nome, o número no canto inferior (antes e depois da barra) e, se der, o símbolo da coleção.
-Diferencie versões parecidas pelo número e pela arte: reimpressões têm números e totais diferentes.
-Se a foto não mostrar uma carta Pokémon, responda is_card=false e deixe os outros campos vazios.`;
+export const IDENTIFY_PROMPT = `A imagem é uma foto tirada pelo usuário de um app de coleção de cartas Disney Lorcana. Identifique a carta.
+Leia o nome e a versão (o subtítulo embaixo do nome), a tinta (cor do hexágono do custo: amber, amethyst, emerald, ruby, sapphire ou steel)
+e a linha do canto inferior, que tem número/total, idioma e número da coleção (ex.: "207/204 · EN · 1").
+Raridade pelo símbolo: C comum, U incomum, R rara, SR super rara, L lendária, E épica, EN encantada, I icônica, P promo.
+Se a foto não mostrar uma carta de Lorcana, responda is_card=false e deixe os outros campos vazios.`;
 
 const filterSchema = {
   type: 'object', additionalProperties: false,
   properties: {
-    name: { type: 'string' }, type: { type: 'string', enum: [...ENERGY_TYPES] },
+    name: { type: 'string' }, type: { type: 'string', enum: [...INKS] },
     rarity: { type: 'array', items: { type: 'string', enum: [...RARITIES] } },
     minPrice: { type: 'number' }, maxPrice: { type: 'number' }, set: { type: 'string' },
     owned: { type: 'string', enum: ['have', 'miss'] }, lang: { type: 'string', enum: [...LANGS] },
@@ -68,7 +71,7 @@ export const PERSONALIZE_SCHEMA = {
         properties: {
           op: { type: 'string', enum: ['set_home', 'set_theme', 'set_grid', 'set_br', 'create_smart_album', 'delete_smart_album', 'set_goal', 'set_favorite', 'set_name', 'reset', 'feature_request'] },
           blocks: { type: 'array', items: { type: 'string', enum: [...HOME_BLOCKS] } },
-          type: { type: 'string', enum: [...ENERGY_TYPES] },
+          type: { type: 'string', enum: [...INKS] },
           cols: { type: 'integer', enum: [3, 4] },
           on: { type: 'boolean' }, name: { type: 'string' }, filter: filterSchema,
           set: { type: 'string' }, deadline: { type: 'string' }, card: { type: 'string' }, text: { type: 'string' },
@@ -86,20 +89,20 @@ export function personalizePrompt(request: string, d: AppData, cards: Card[], se
     const p = headlineUSD(c);
     return `${c.id}: ${c.name} | ${c.type} | ${c.rarity} | ${p != null ? 'US$ ' + p.toFixed(2) : 'sem preço'}${d.owned[c.id] ? ' | tenho' : ''}`;
   }).join('\n');
-  return `Você é o assistente de personalização do app "Fichário TCG", um álbum de cartas Pokémon. O usuário pede mudanças em português.
+  return `Você é o assistente de personalização do app "Fichário Lorcana", um álbum de cartas Disney Lorcana. O usuário pede mudanças em português.
 Responda com JSON: "reply" (uma ou duas frases curtas em português do Brasil, sem markdown, dizendo o que vai mudar) e "actions".
 O app confere cada ação e mostra a lista para o usuário confirmar antes de aplicar.
 
 Ações (campo "op"):
 - set_home: "blocks" com a lista FINAL e completa da tela de início, em ordem, partindo do estado atual. Blocos: value (valor da coleção), alerts (alertas de preço), collections (minhas coleções), wish (lista de desejos), recent (últimas adicionadas), goal (meta), favorite (carta em destaque). Só use se o usuário pedir mudança nos blocos.
-- set_theme: "type" muda a cor do app pelo tipo de energia.
+- set_theme: "type" muda a cor do app pela tinta (amber âmbar, amethyst ametista, emerald esmeralda, ruby rubi, sapphire safira, steel aço).
 - set_grid: "cols" 3 ou 4 cartas por linha no fichário.
 - set_br: "on" mostra ou esconde preços em reais e lojas do Brasil.
-- create_smart_album: "name" e "filter" (só os campos necessários: name = trecho do nome, type, rarity, minPrice e maxPrice em US$, set = id da coleção, owned = have|miss, lang). Valores em reais: divida por ${d.settings.usdToBRL.toFixed(2)} para ter US$. Raridades: C comum, U incomum, R rara, H holo, RR rara dupla, UR ultra rara, IR ilustração rara, SIR ilustração rara especial, HR hiper rara (dourada), ACE, P promo.
+- create_smart_album: "name" e "filter" (só os campos necessários: name = trecho do nome, type, rarity, minPrice e maxPrice em US$, set = id da coleção, owned = have|miss, lang). Valores em reais: divida por ${d.settings.usdToBRL.toFixed(2)} para ter US$. "type" no filtro é a tinta. Raridades: C comum, U incomum, R rara, SR super rara, L lendária, E épica, EN encantada, I icônica, P promo.
 - delete_smart_album: "name" de um álbum existente.
 - set_goal: "set" (id) e "deadline" (texto curto, ex.: dezembro).
 - set_favorite: "card" com o id de uma carta da lista. "Minha carta mais valiosa" = a de maior preço entre as que o usuário tem.
-- set_name: "name" de treinador(a).
+- set_name: "name" do usuário no app.
 - reset: volta tela de início, cor e fichário ao padrão.
 - feature_request: "text" quando o pedido não cabe em nenhuma ação (ex.: modo de batalha, mudar a fonte, editar o código do app). No reply, diga que ainda não existe e que foi anotado como sugestão.
 Nunca invente ids: use só os das listas.
@@ -107,7 +110,7 @@ Nunca invente ids: use só os das listas.
 Estado atual: ${JSON.stringify(state)}
 Coleções:
 ${setLines || '(nenhuma)'}
-Cartas conhecidas (id: nome | tipo | raridade | preço | se o usuário tem):
+Cartas conhecidas (id: nome | tinta | raridade | preço | se o usuário tem):
 ${cardLines || '(nenhuma)'}
 
 Pedido do usuário, entre <pedido> e </pedido>:
@@ -166,12 +169,10 @@ export class ClaudeClient {
       Anthropic = A;
       const msg = await client.beta.messages.create({
         model: this.model,
-        max_tokens: 16000,
+        // Teto baixo para não gastar crédito à toa: a resposta é um JSON pequeno.
+        max_tokens: 4000,
         messages: [{ role: 'user', content }],
         output_config: { effort, format: { type: 'json_schema', schema: schema as any } },
-        // Se o modelo recusar por segurança, a API tenta de novo num modelo compatível.
-        betas: ['server-side-fallback-2026-07-01'],
-        fallbacks: 'default',
       }, { timeout: this.timeoutMs ?? timeoutMs, maxRetries });
       return readJSON<T>(msg as any);
     } catch (e) {
@@ -187,7 +188,7 @@ export class ClaudeClient {
     ], IDENTIFY_SCHEMA, 'medium', 45000);
     return {
       is_card: !!r.is_card, name: String(r.name ?? ''), number: String(r.number ?? ''), set_total: String(r.set_total ?? ''),
-      set_name: String(r.set_name ?? ''), rarity: String(r.rarity ?? ''), type: String(r.type ?? ''), language: String(r.language ?? ''),
+      set_name: String(r.set_name ?? ''), set_code: String(r.set_code ?? '').trim().slice(0, 10), rarity: String(r.rarity ?? ''), type: String(r.type ?? ''), language: String(r.language ?? ''),
       confidence: Math.max(0, Math.min(1, Number(r.confidence) || 0)),
     };
   }

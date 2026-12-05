@@ -18,13 +18,13 @@ const web = http.createServer((req, res) => {
   fs.createReadStream(p).pipe(res);
 });
 
-const CARD = { id: 'sv03.5-199', setId: 'sv03.5', number: '199', name: 'Charizard ex', type: 'fire', rarity: 'SIR', verified: true, prices: { usd: { normal: 239.07 } } };
+const CARD = { id: '1-207', setId: '1', number: '207', name: 'Elsa - Spirit of Winter', type: 'amethyst', rarity: 'EN', verified: true, prices: { usd: { foil: 934.63 } } };
 
 (async () => {
   await new Promise((r) => web.listen(8089, r));
   await new Promise((r) => fake.server.listen(8090, r));
-  // Na nuvem já existe uma coleção com o Charizard ex (salva de outro aparelho)
-  fake.db.fichario_state = [{ user_id: fake.ME, state: { version: 1, owned: { [CARD.id]: { quantity: 1, condition: 'NM', variant: 'holo', grade: 'none', lang: 'PT' } }, knownCards: { [CARD.id]: CARD } } }];
+  // Na nuvem já existe uma coleção com o Elsa - Spirit of Winter (salva de outro aparelho)
+  fake.db.fichario_state = [{ user_id: fake.ME, state: { version: 1, owned: { [CARD.id]: { quantity: 1, condition: 'NM', variant: 'foil', grade: 'none', lang: 'EN' } }, knownCards: { [CARD.id]: CARD } } }];
   fake.falhas.fichario_state_get = 1; // a primeira leitura falha
 
   const browser = await chromium.launch({
@@ -44,10 +44,10 @@ const CARD = { id: 'sv03.5-199', setId: 'sv03.5', number: '199', name: 'Charizar
 
   // Enquanto a nuvem não respondeu, a pessoa muda a cor do app
   await page.goto('http://localhost:8089/personalizar');
-  await page.getByLabel('Pedido de personalização').fill('Deixe o app com a cor do tipo Água');
+  await page.getByLabel('Pedido de personalização').fill('Deixe o app com a cor da tinta Safira');
   await page.getByLabel('Enviar').click();
   await page.getByRole('button', { name: 'Aplicar' }).click();
-  const gravouAntes = fake.db.fichario_state[0].state.layout?.theme === 'water' && !fake.db.fichario_state[0].state.owned?.[CARD.id];
+  const gravouAntes = fake.db.fichario_state[0].state.layout?.theme === 'sapphire' && !fake.db.fichario_state[0].state.owned?.[CARD.id];
   ok(!gravouAntes, 'não gravou por cima da nuvem antes de conseguir ler');
 
   // O app tenta ler de novo sozinho (3 s), junta e grava
@@ -55,13 +55,13 @@ const CARD = { id: 'sv03.5-199', setId: 'sv03.5', number: '199', name: 'Charizar
   let salvo;
   while (Date.now() < fim) {
     salvo = fake.db.fichario_state[0]?.state;
-    if (salvo?.layout?.theme === 'water') break;
+    if (salvo?.layout?.theme === 'sapphire') break;
     await page.waitForTimeout(500);
   }
-  ok(salvo?.layout?.theme === 'water', 'a mudança feita no aparelho chegou na nuvem');
-  ok(!!salvo?.owned?.[CARD.id], 'o Charizard ex que já estava na nuvem continua lá');
+  ok(salvo?.layout?.theme === 'sapphire', 'a mudança feita no aparelho chegou na nuvem');
+  ok(!!salvo?.owned?.[CARD.id], 'o Elsa - Spirit of Winter que já estava na nuvem continua lá');
   await page.goto('http://localhost:8089/');
-  await page.getByText('Charizard ex').first().waitFor({ timeout: 15000 }).then(() => ok(true, 'a carta da nuvem aparece no app')).catch(() => ok(false, 'a carta da nuvem aparece no app'));
+  await page.getByText('Elsa - Spirit of Winter').first().waitFor({ timeout: 15000 }).then(() => ok(true, 'a carta da nuvem aparece no app')).catch(() => ok(false, 'a carta da nuvem aparece no app'));
 
   // Muda e recarrega na hora (antes de dar tempo de salvar na nuvem): a mudança não pode sumir
   await page.goto('http://localhost:8089/personalizar');
@@ -73,7 +73,7 @@ const CARD = { id: 'sv03.5-199', setId: 'sv03.5', number: '199', name: 'Charizar
   const fim2 = Date.now() + 20000;
   while (Date.now() < fim2 && fake.db.fichario_state[0]?.state?.layout?.grid !== 4) await page.waitForTimeout(500);
   ok(fake.db.fichario_state[0]?.state?.layout?.grid === 4, 'mudança feita logo antes de recarregar chega na nuvem');
-  ok(!!fake.db.fichario_state[0]?.state?.owned?.[CARD.id], 'e o Charizard ex continua salvo');
+  ok(!!fake.db.fichario_state[0]?.state?.owned?.[CARD.id], 'e o Elsa - Spirit of Winter continua salvo');
 
   console.log('erros no console:', errors.length ? errors : 'nenhum');
   console.log('FALHAS:', fails);

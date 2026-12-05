@@ -1,4 +1,4 @@
-// Escanear: foto pela câmera ou da galeria, o Claude lê a carta e o app acha na TCGdex.
+// Escanear: foto pela câmera ou da galeria, o Claude lê a carta e o app acha na Lorcast.
 // Modo lote: cada leitura entra numa fila e todas são salvas de uma vez.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { SaveFormat, ImageManipulator } from 'expo-image-manipulator';
@@ -8,10 +8,10 @@ import React, { useState } from 'react';
 import { ActivityIndicator, Image, Platform, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CardArt } from '../components/CardArt';
-import { Button, Chip, Energy, Pokeball, Row, T, Tag, useTheme } from '../components/ui';
+import { Button, Chip, InkDot, Tinteiro, Row, T, Tag, useTheme } from '../components/ui';
 import { ClaudeError } from '../core/claude';
 import * as C from '../core/collection';
-import { Card, CardSet, ENERGY_TYPES, RARITY_NAME, TYPE_NAME } from '../core/models';
+import { Card, CardSet, INKS, RARITY_NAME, INK_NAME } from '../core/models';
 import { headlineUSD } from '../core/pricing';
 import { ScanOutcome } from '../core/scan';
 import { money } from '../core/text';
@@ -22,7 +22,7 @@ import { FIXED } from '../lib/theme';
 async function prepare(uri: string, width: number): Promise<string | null> {
   try {
     const ctx = ImageManipulator.manipulate(uri);
-    if (width > 1500) ctx.resize({ width: 1500 });
+    if (width > 1000) ctx.resize({ width: 1000 });
     const img = await ctx.renderAsync();
     const out = await img.saveAsync({ format: SaveFormat.JPEG, compress: 0.82, base64: true });
     return out.base64 ?? null;
@@ -94,9 +94,9 @@ export default function Scanner() {
               style={{ borderRadius: 14, padding: 12, fontSize: 15, color: text, backgroundColor: muted + '22' }} />
           </View>
         ))}
-        <T size={12.5} muted weight="800">Tipo</T>
+        <T size={12.5} muted weight="800">Tinta</T>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
-          {ENERGY_TYPES.map((t) => <Chip key={t} label={TYPE_NAME[t]} on={draft.type === t} onPress={() => setDraft({ ...draft, type: t })} />)}
+          {INKS.map((t) => <Chip key={t} label={INK_NAME[t]} on={draft.type === t} onPress={() => setDraft({ ...draft, type: t })} />)}
         </View>
         <Row style={{ marginTop: 10 }}>
           <Button kind="ghost" title="Cancelar" onPress={() => setDraft(null)} style={{ flex: 1 }} />
@@ -147,7 +147,7 @@ export default function Scanner() {
         {reading && <View style={{ position: 'absolute', alignItems: 'center', gap: 10 }}><ActivityIndicator color="#fff" size="large" /><Text style={{ color: '#fff', fontWeight: '800' }}>O Claude está lendo a carta…</Text></View>}
         {!reading && !outcome && (
           <Text style={{ position: 'absolute', bottom: 18, left: 24, right: 24, color: 'rgba(255,255,255,0.9)', fontWeight: '700', textAlign: 'center' }}>
-            {error ?? (batch ? 'Toque na Pokébola para fotografar uma carta por vez. Cada leitura entra na fila.' : 'Toque na Pokébola para abrir a câmera e fotografe a carta inteira, sem reflexo. Ou escolha uma foto da Galeria.')}
+            {error ?? (batch ? 'Toque no tinteiro para fotografar uma carta por vez. Cada leitura entra na fila.' : 'Toque no tinteiro para abrir a câmera e fotografe a carta inteira, sem reflexo. Ou escolha uma foto da Galeria.')}
           </Text>
         )}
         {outcome && !batch && (
@@ -158,7 +158,7 @@ export default function Scanner() {
                   <CardArt card={outcome.card} width={64} />
                   <View style={{ flex: 1, gap: 2 }}>
                     <Text style={{ color: FIXED.good, fontWeight: '800' }}>Carta capturada!{outcome.confidence ? ` · ${Math.round(outcome.confidence * 100)}%` : ''}</Text>
-                    <Row style={{ gap: 6 }}><T size={16} weight="800">{outcome.card.name}</T><Energy type={outcome.card.type} size={18} /></Row>
+                    <Row style={{ gap: 6 }}><T size={16} weight="800">{outcome.card.name}</T><InkDot type={outcome.card.type} size={18} /></Row>
                     <T size={12.5} muted>{outcome.set.code ?? outcome.set.name} {outcome.card.number} · {RARITY_NAME[outcome.card.rarity]}</T>
                     <T size={14} weight="800">{headlineUSD(outcome.card) != null ? money.usd(headlineUSD(outcome.card)!) : 'Sem preço'}</T>
                   </View>
@@ -198,7 +198,7 @@ export default function Scanner() {
             )}
             {outcome.kind === 'not_card' && (
               <>
-                <T weight="800">Não achei uma carta Pokémon nesta foto. Tente de novo com a carta inteira e boa luz.</T>
+                <T weight="800">Não achei uma carta de Lorcana nesta foto. Tente de novo com a carta inteira e boa luz.</T>
                 <Button kind="ghost" title="Ok" onPress={reset} />
               </>
             )}
@@ -212,7 +212,7 @@ export default function Scanner() {
         </Pressable>
         <Pressable accessibilityRole="button" accessibilityLabel="Tirar foto da carta" disabled={reading} onPress={() => pick('camera')}
           style={{ padding: 5, borderRadius: 50, borderWidth: 3, borderColor: '#fff', opacity: reading ? 0.6 : 1 }}>
-          <Pokeball size={68} />
+          <Tinteiro size={68} />
         </Pressable>
         <View style={{ width: 70, alignItems: 'center' }}>
           {batch && (

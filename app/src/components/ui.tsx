@@ -1,13 +1,13 @@
-// Peças visuais com cara de Pokédex: topo vermelho com lente e LEDs, visor de LCD,
-// Pokébola, botões, selos e o aviso com Desfazer.
+// Peças visuais do fichário, em tema escuro azul-noite com dourado: topo com estrelas, emblema,
+// visor do valor, tinteiro (o botão de escanear), botões, selos e o aviso com Desfazer.
 import Ionicons from '@expo/vector-icons/Ionicons';
 import React from 'react';
 import { router } from 'expo-router';
 import { ActivityIndicator, Pressable, StyleProp, StyleSheet, Text, TextStyle, View, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { EnergyType } from '../core/models';
+import { Ink } from '../core/models';
 import { useStore } from '../lib/store';
-import { FIXED, THEME_COLORS, TYPE_COLOR, TYPE_ICON, usePalette } from '../lib/theme';
+import { FIXED, THEME_COLORS, INK_COLOR, INK_ICON, usePalette } from '../lib/theme';
 
 export const font = {
   display: { fontWeight: '800' as const, letterSpacing: -0.5 },
@@ -16,8 +16,9 @@ export const font = {
 
 export function useTheme() {
   const { data } = useStore();
-  const [top, deep] = THEME_COLORS[data.layout.theme];
-  return { top, deep, ...usePalette() };
+  const t = THEME_COLORS[data.layout.theme];
+  // `top` é a cor de destaque; `head`/`deep` são o fundo do topo das telas.
+  return { top: t.accent, head: t.head, deep: t.headDeep, ...usePalette() };
 }
 
 export function T({ style, muted, size = 15, weight = '600', children, numberOfLines }: {
@@ -27,43 +28,56 @@ export function T({ style, muted, size = 15, weight = '600', children, numberOfL
   return <Text numberOfLines={numberOfLines} style={[{ color: muted ? p.muted : p.text, fontSize: size, fontWeight: weight }, style]}>{children}</Text>;
 }
 
-export function Lens({ size = 46 }: { size?: number }) {
+/** Emblema do topo: círculo com borda dourada e brilho na cor da tinta. */
+export function Lens({ size = 44 }: { size?: number }) {
+  const { top } = useTheme();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 12 }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: FIXED.lens, borderWidth: size * 0.08, borderColor: '#fff',
-        shadowColor: '#6EC8FF', shadowOpacity: 0.7, shadowRadius: 8, elevation: 4, alignItems: 'flex-start', justifyContent: 'flex-start' }}>
-        <View style={{ width: size * 0.28, height: size * 0.28, borderRadius: size, backgroundColor: 'rgba(255,255,255,0.75)', margin: size * 0.12 }} />
-      </View>
-      <View style={{ flexDirection: 'row', gap: 6, marginTop: 4 }}>
-        {['#FF6B6B', '#FFD43B', '#51CF66'].map((c) => (
-          <View key={c} style={{ width: 11, height: 11, borderRadius: 6, backgroundColor: c, borderWidth: 2, borderColor: 'rgba(0,0,0,0.25)' }} />
-        ))}
-      </View>
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+      style={{ width: size, height: size, borderRadius: size / 2, borderWidth: 2, borderColor: FIXED.gold, backgroundColor: 'rgba(255,255,255,0.06)',
+        alignItems: 'center', justifyContent: 'center', shadowColor: top, shadowOpacity: 0.8, shadowRadius: 10, elevation: 4 }}>
+      <Ionicons name="sparkles" size={size * 0.48} color={FIXED.gold} />
     </View>
   );
 }
 
-/** Topo da tela na cor do tema, com a lente da Pokédex. */
+/** Estrelinhas douradas espalhadas no topo, como um céu à noite. */
+const STARS: [number, number, number, number][] = [
+  [8, 22, 9, 0.55], [18, 62, 6, 0.4], [30, 38, 11, 0.5], [12, 80, 7, 0.35], [45, 88, 8, 0.45], [60, 70, 5, 0.3], [70, 30, 6, 0.3],
+];
+function Stars() {
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {STARS.map(([t, l, s, o], i) => (
+        <Ionicons key={i} name="star" size={s} color={FIXED.gold} style={{ position: 'absolute', top: `${t}%`, left: `${l}%`, opacity: o }} />
+      ))}
+    </View>
+  );
+}
+
+/** Topo da tela na cor do tema, com a lente. */
 export function DexHeader({ children, right, left, lens = true }: { children?: React.ReactNode; right?: React.ReactNode; left?: React.ReactNode; lens?: boolean }) {
-  const { top, deep } = useTheme();
+  const { head, deep } = useTheme();
   const insets = useSafeAreaInsets();
   return (
-    <View style={{ backgroundColor: top, paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: 20, borderBottomLeftRadius: 30,
-      borderBottomRightRadius: 30, borderBottomWidth: 4, borderBottomColor: deep, gap: 8, overflow: 'hidden' }}>
-      <View style={{ position: 'absolute', right: -60, top: -30, width: 210, height: 210, borderRadius: 105, borderWidth: 16, borderColor: 'rgba(255,255,255,0.09)' }} />
+    <View style={{ backgroundColor: head, paddingTop: insets.top + 8, paddingHorizontal: 18, paddingBottom: 20, borderBottomLeftRadius: 30,
+      borderBottomRightRadius: 30, borderBottomWidth: 2, borderBottomColor: FIXED.gold + 'AA', gap: 8, overflow: 'hidden' }}>
+      {/* Lua cheia ao fundo e estrelas: o topo é um céu à noite na cor da tinta. */}
+      <View style={{ position: 'absolute', right: -70, top: -60, width: 230, height: 230, borderRadius: 115, backgroundColor: deep }} />
+      <View style={{ position: 'absolute', right: -40, top: -30, width: 170, height: 170, borderRadius: 85, borderWidth: 1.5, borderColor: FIXED.gold + '33' }} />
+      <Stars />
       {(lens || right || left) && <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>{left ?? (lens ? <Lens /> : <View />)}{right}</View>}
       {children}
     </View>
   );
 }
 
-export const HeaderTitle = ({ children }: { children: React.ReactNode }) => <Text style={[{ color: '#fff', fontSize: 30, marginTop: 4 }, font.display]}>{children}</Text>;
+export const HeaderTitle = ({ children }: { children: React.ReactNode }) => <Text style={[{ color: '#FFF8E7', fontSize: 30, marginTop: 4, textShadowColor: FIXED.gold + '66', textShadowRadius: 12 }, font.display]}>{children}</Text>;
 export const HeaderSub = ({ children }: { children: React.ReactNode }) => <Text style={{ color: 'rgba(255,255,255,0.88)', fontSize: 13.5, fontWeight: '700' }}>{children}</Text>;
 
 export function LCD({ children, style }: { children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
   return (
-    <View style={[{ backgroundColor: '#E9EBEF', borderRadius: 16, padding: 6 }, style]}>
-      <View style={{ backgroundColor: FIXED.lcd, borderRadius: 11, padding: 12, gap: 4 }}>{children}</View>
+    <View style={[{ backgroundColor: FIXED.gold + '55', borderRadius: 16, padding: 1.5 }, style]}>
+      <View style={{ backgroundColor: FIXED.lcd, borderRadius: 15, padding: 14, gap: 4 }}>{children}</View>
     </View>
   );
 }
@@ -71,13 +85,14 @@ export const LcdText = ({ children, size = 14, dim }: { children: React.ReactNod
   <Text style={[font.mono, { color: dim ? FIXED.lcdDim : FIXED.lcdText, fontSize: size }]}>{children}</Text>
 );
 
-export function Pokeball({ size = 62 }: { size?: number }) {
+/** Tinteiro: o botão de escanear, um círculo azul-noite com borda dourada e uma gota de tinta. */
+export function Tinteiro({ size = 62 }: { size?: number }) {
   return (
-    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', borderWidth: size * 0.055, borderColor: FIXED.ink, backgroundColor: '#fff' }}>
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, height: '45%', backgroundColor: FIXED.pokeball }} />
-      <View style={{ position: 'absolute', top: '45%', left: 0, right: 0, height: '10%', backgroundColor: FIXED.ink }} />
-      <View style={{ position: 'absolute', top: '50%', left: '50%', width: size * 0.34, height: size * 0.34, marginLeft: -size * 0.17, marginTop: -size * 0.17,
-        borderRadius: size, backgroundColor: '#fff', borderWidth: size * 0.07, borderColor: FIXED.ink }} />
+    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', borderWidth: size * 0.07, borderColor: FIXED.gold,
+      backgroundColor: FIXED.brand, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ position: 'absolute', top: size * 0.08, left: size * 0.08, right: size * 0.08, bottom: size * 0.08, borderRadius: size,
+        borderWidth: size * 0.025, borderColor: 'rgba(255,255,255,0.25)' }} />
+      <Ionicons name="water" size={size * 0.42} color="#fff" />
     </View>
   );
 }
@@ -103,10 +118,10 @@ export function Tag({ text, color }: { text: string; color: string }) {
   return <Text style={{ fontSize: 10.5, fontWeight: '900', color, backgroundColor: color + '2E', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 5, overflow: 'hidden' }}>{text}</Text>;
 }
 
-export function Energy({ type, size = 20 }: { type: EnergyType; size?: number }) {
+export function InkDot({ type, size = 20 }: { type: Ink; size?: number }) {
   return (
-    <View accessibilityLabel={type} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: TYPE_COLOR[type], alignItems: 'center', justifyContent: 'center' }}>
-      <Ionicons name={TYPE_ICON[type] as any} size={size * 0.58} color="#fff" />
+    <View accessibilityLabel={type} style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: INK_COLOR[type], alignItems: 'center', justifyContent: 'center' }}>
+      <Ionicons name={INK_ICON[type] as any} size={size * 0.58} color="#fff" />
     </View>
   );
 }
@@ -117,7 +132,7 @@ export function Button({ title, onPress, kind = 'primary', icon, disabled, busy,
 }) {
   const { top, sunk, text } = useTheme();
   const bg = { primary: top, ghost: sunk, danger: FIXED.bad + '24', dangerSolid: FIXED.bad, light: '#fff' }[kind];
-  const fg = { primary: '#fff', ghost: text, danger: FIXED.bad, dangerSolid: '#fff', light: '#1F1F1F' }[kind];
+  const fg = { primary: FIXED.ink, ghost: text, danger: FIXED.bad, dangerSolid: '#fff', light: '#1F1F1F' }[kind];
   return (
     <Pressable accessibilityRole="button" onPress={onPress} disabled={disabled || busy}
       style={({ pressed }) => [{ minHeight: 50, borderRadius: 16, paddingHorizontal: 16, backgroundColor: bg, flexDirection: 'row', gap: 8,

@@ -1,4 +1,4 @@
-// Logo da coleção (TCGdex). Sem logo, ou se a imagem não carregar, mostra um selo com a sigla.
+// Logo da coleção (Lorcast). Sem logo, ou se a imagem não carregar, mostra um selo com a sigla.
 import { Image } from 'expo-image';
 import React, { useState } from 'react';
 import { Text, View } from 'react-native';

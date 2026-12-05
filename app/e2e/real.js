@@ -2,7 +2,7 @@
 // Cria duas contas de teste, põe uma carta para troca, pede a troca pela outra conta, aceita,
 // confere a coleção na nuvem e no fim apaga as cartas e as coleções de teste.
 // As contas ficam em Authentication › Users do Supabase: apague por lá depois.
-// Precisa: "Confirm email" desligado no Supabase e internet (TCGdex e Supabase).
+// Precisa: "Confirm email" desligado no Supabase e internet (Lorcast e Supabase).
 // Uso: npm run build:pages && node e2e/real.js
 const { chromium } = require('playwright');
 const http = require('http');
@@ -58,21 +58,21 @@ async function newPerson(browser, who) {
   });
   const [A, B] = people;
 
-  // Pessoa A: cria conta, põe o Charizard ex no álbum e para troca
+  // Pessoa A: cria conta, põe o Elsa - Spirit of Winter no álbum e para troca
   const a = await newPerson(browser, A);
   ok(true, `conta A criada (${A.user})`);
   await a.getByRole('tab', { name: 'Perfil' }).click();
   ok(await a.getByText(A.name).first().isVisible().catch(() => false), 'perfil mostra o nome da conta A');
   await a.getByRole('tab', { name: 'Preços' }).click();
-  await a.getByLabel('Buscar carta').fill('charizard ex 199');
+  await a.getByLabel('Buscar carta').fill('elsa 207');
   await a.getByRole('button', { name: 'Buscar' }).click();
-  await a.getByText(/151 · 199/).first().click({ timeout: 45000 });
+  await a.getByText(/The First Chapter · 207/).first().click({ timeout: 45000 });
   await a.getByText('Adicionar ao álbum').click({ timeout: 30000 });
   await a.waitForTimeout(1500); // dá tempo de salvar na nuvem
-  await a.getByText(/151 · 199/).first().click();
+  await a.getByText(/The First Chapter · 207/).first().click();
   await a.getByRole('button', { name: 'Pôr para troca' }).click({ timeout: 30000 });
   await a.getByText(/Carta para troca/).waitFor({ timeout: 20000 });
-  ok(true, 'A pôs o Charizard ex para troca');
+  ok(true, 'A pôs o Elsa - Spirit of Winter para troca');
   await a.getByLabel('Fechar').click();
 
   // Coleção na nuvem: recarrega numa aba nova e a carta continua lá
@@ -82,7 +82,7 @@ async function newPerson(browser, who) {
   await a2.evaluate(() => Object.keys(localStorage).filter((k) => k.startsWith('fichario:data:')).forEach((k) => localStorage.removeItem(k)));
   await a2.reload();
   await a2.getByText('VALOR DA COLEÇÃO').waitFor({ timeout: 30000 });
-  await a2.getByText('151', { exact: true }).waitFor({ timeout: 20000 });
+  await a2.getByText('The First Chapter', { exact: true }).waitFor({ timeout: 20000 });
   ok(true, 'coleção voltou da nuvem depois de limpar o aparelho');
   await a2.close();
 
@@ -90,11 +90,11 @@ async function newPerson(browser, who) {
   const b = await newPerson(browser, B);
   ok(true, `conta B criada (${B.user})`);
   await b.getByRole('tab', { name: 'Trocas' }).click();
-  await b.getByLabel('Quem tem esta carta').fill('charizard ex');
+  await b.getByLabel('Quem tem esta carta').fill('elsa');
   await b.getByLabel('Procurar').click();
-  const hit = b.getByLabel(`Charizard ex, com ${A.name}`);
+  const hit = b.getByLabel(`Elsa - Spirit of Winter, com ${A.name}`);
   await hit.waitFor({ timeout: 20000 });
-  ok(true, 'B achou o Charizard ex da A em “quem tem”');
+  ok(true, 'B achou o Elsa - Spirit of Winter da A em “quem tem”');
   await b.getByLabel(`Perfil de ${A.name}`).waitFor({ timeout: 10000 });
   ok(true, 'A aparece na galera da B');
   await hit.click();
@@ -121,7 +121,7 @@ async function newPerson(browser, who) {
 
   // Limpeza: A tira a carta (apaga o pedido junto) e as duas apagam a coleção da nuvem
   await a.getByText(/^Minhas · /).click();
-  await a.getByLabel('Tirar Charizard ex das trocas').click();
+  await a.getByLabel('Tirar Elsa - Spirit of Winter das trocas').click();
   await a.waitForTimeout(1500);
   for (const p of [a, b]) {
     await p.getByRole('tab', { name: 'Perfil' }).click();
